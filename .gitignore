@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+# PlatformIO / budowanie
+.pio/
+**/build/
+**/dist/
+**/.venv/
+__pycache__/
+*.pyc

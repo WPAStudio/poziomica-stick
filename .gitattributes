@@ -1,0 +1,8 @@
+*.bat text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf
+*.bin binary
+*.wav binary
+*.mp3 binary
+*.stl binary
+*.png binary

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- Obrazki Terminala do docs/GITHUB.md (przebieg github_upload.sh). Render: docs/render/render.sh -->
+<html lang="pl"><head><meta charset="utf-8"><title>Terminal</title>
+<style>
+  body{margin:0;background:#f4f4f2;padding:22px;font-family:-apple-system,Helvetica,Arial,sans-serif}
+  .win{width:820px;border-radius:10px;overflow:hidden;border:1px solid #c9c9c6;background:#1e1e1e}
+  .bar{height:28px;background:#e8e8e6;display:flex;align-items:center;padding:0 10px;gap:7px;position:relative}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .ttl{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:#555}
+  pre{margin:0;padding:14px 16px 16px;color:#e6e6e6;font:14px/1.5 Menlo,Monaco,monospace;white-space:pre-wrap}
+  .p{color:#7ec699}.cmd{color:#fff;font-weight:bold}.h{color:#5fd7ff;font-weight:bold}.ok{color:#7ec699}
+  .w{color:#ffd75f}.dim{color:#8a8a8a}.u{color:#9cdcfe;text-decoration:underline}.hl{background:#3a3a00}
+</style></head><body>
+<div class="win"><div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="ttl">Poziomica-Stick — zsh</span></div>
+<pre id="t"></pre></div>
+<script>
+const P='<span class="p">~/Work/Poziomica-Stick %</span> ';
+const S={
+start:
+`${P}<span class="cmd">cd ~/Work/Poziomica-Stick</span>
+${P}<span class="cmd">./github_upload.sh</span>
+`,
+login:
+`<span class="h">== 1/4 Logowanie do GitHub (otworzy się przeglądarka) ==</span>
+<span class="w">?</span> Authenticate Git with your GitHub credentials? <span class="ok">Yes</span>
+
+<span class="w">!</span> One-time code (<span class="hl">1A2B-3C4D</span>) copied to clipboard
+Press Enter to open <span class="u">https://github.com/login/device</span> in your browser...
+<span class="ok">✓</span> Authentication complete.
+- gh config set -h github.com git_protocol https
+<span class="ok">✓</span> Configured git protocol
+<span class="ok">✓</span> Logged in as <b>twoj-login</b>
+Zalogowano jako: twoj-login
+`,
+push:
+`<span class="h">== 2/4 Repozytorium twoj-login/poziomica-stick i wysłanie kodu ==</span>
+<span class="ok">✓</span> Created repository twoj-login/poziomica-stick on github.com
+  <span class="u">https://github.com/twoj-login/poziomica-stick</span>
+Enumerating objects: 168, done.
+Counting objects: 100% (168/168), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (150/150), done.
+Writing objects: 100% (168/168), 9.80 MiB | 4.10 MiB/s, done.
+Total 168 (delta 31), reused 0 (delta 0), pack-reused 0
+To https://github.com/twoj-login/poziomica-stick.git
+ * [new branch]      HEAD -> main
+branch 'main' set up to track 'origin/main'.
+`,
+release:
+`<span class="h">== 3/4 Release v04 (wgrywarka + firmware do pobrania) ==</span>
+<span class="u">https://github.com/twoj-login/poziomica-stick/releases/tag/v04</span>
+
+Gotowe:  <span class="u">https://github.com/twoj-login/poziomica-stick</span>
+Pobieranie:  <span class="u">https://github.com/twoj-login/poziomica-stick/releases/tag/v04</span>
+`,
+logout:
+`<span class="h">== 4/4 Wylogowanie ==</span>
+<span class="ok">✓</span> Logged out of github.com account twoj-login
+${P}<span class="cmd">gh auth status</span>
+You are not logged into any GitHub hosts. To log in, run: gh auth login
+${P}`,
+dirty:
+`${P}<span class="cmd">./github_upload.sh</span>
+Są niezapisane zmiany. Najpierw zapisz je:
+  git add -A && git commit -m "Opis zmian"
+${P}<span class="cmd">git add -A && git commit -m "Nowa wersja firmware"</span>
+[main 4f2c1a9] Nowa wersja firmware
+ 2 files changed, 12 insertions(+), 3 deletions(-)
+${P}<span class="cmd">./github_upload.sh</span>
+`,
+};
+const s=new URLSearchParams(location.search).get('s')||'start';
+document.getElementById('t').innerHTML=S[s];
+</script></body></html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- Podglad ekranow poziomicy v04 (135x240) wg src/main.cpp. Render do PNG: docs/render/render.sh -->
+<html lang="pl"><head><meta charset="utf-8"><title>Ekrany poziomicy</title>
+<style>
+  body{margin:0;background:#f4f4f2;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#222}
+  .row{display:flex;gap:28px;padding:28px 32px 24px;justify-content:center}
+  .dev{display:flex;flex-direction:column;align-items:center;gap:12px;width:190px}
+  .bez{background:#2c2c2a;border-radius:22px;padding:16px 13px}
+  .scr{width:135px;height:240px;background:#000;position:relative;overflow:hidden;transform-origin:top left;zoom:1.2;
+       font-family:Verdana,Geneva,sans-serif;font-weight:bold;color:#fff}
+  .cap{font-size:15px;text-align:center;line-height:1.35}
+  .cap b{display:block;font-size:16px}
+  .abs{position:absolute}
+  .c{text-align:center;width:100%}
+  .seg{font-family:"DSEG7 Classic","Courier New",monospace}
+</style></head>
+<body>
+<div class="row" id="row"></div>
+<script>
+const C={BG:'#000',PANEL:'#181818',DIM:'#686868',TXT:'#fff',OK:'#00fc00',RED:'#f80000',BLUE:'#0066f8',WARN:'#f8c000',ACC:'#00bcf8'};
+const q=new URLSearchParams(location.search);
+const set=(q.get('set')||'tryby');
+function bars(n,cant,tol){
+  const k=(n-1)/2,lit=Math.min(k,Math.floor(Math.abs(cant)/tol)),bh=48;let h='';
+  for(let i=0;i<n;i++){
+    const x0=Math.floor(i*135/n)+(i?1:0),x1=Math.floor((i+1)*135/n)-(i<n-1?1:0);let f=C.PANEL;
+    if(i==k) f=Math.abs(cant)<=tol?C.OK:C.PANEL;
+    else if(i<k&&cant<0&&(k-i)<=lit) f=C.RED;
+    else if(i>k&&cant>0&&(i-k)<=lit) f=C.BLUE;
+    h+=`<div class="abs" style="left:${x0}px;top:0;width:${x1-x0}px;height:${bh}px;background:${f}"></div>`;
+  }
+  return h;
+}
+const col=(c,t)=>Math.abs(c)<=t?C.OK:(c<0?C.RED:C.BLUE);
+function level(n,cant,tol,extra=''){return bars(n,cant,tol)+`<div class="abs" style="left:0;top:50px;width:135px;height:190px;background:${col(cant,tol)}"></div>`+extra}
+function box(l1,l2,c,top){return `<div class="abs" style="left:6px;top:${top}px;width:121px;height:50px;border:1px solid ${c};border-radius:8px;background:#000;color:${c};font-size:12px;text-align:center"><div style="margin-top:8px">${l1}</div>${l2?`<div style="margin-top:4px">${l2}</div>`:''}</div>`}
+function timer(cant,tol,t){
+  return `<div class="abs" style="left:2px;top:2px;width:131px;height:154px;border-radius:10px;background:${col(cant,tol)}"></div>
+  <div class="abs c seg" style="top:170px;font-size:38px;letter-spacing:1px">${t}</div>
+  <div class="abs" style="left:6px;top:215px;width:121px;height:3px;border:1px solid ${C.DIM}"><div style="width:62%;height:100%;background:#fff"></div></div>
+  <div class="abs" style="top:229px;left:48px;display:flex;gap:4px">${[1,0,0,0].map(a=>`<div style="width:6px;height:6px;border-radius:50%;${a?'background:'+C.ACC:'border:1px solid '+C.DIM}"></div>`).join('')}</div>
+  <div class="abs" style="top:228px;right:4px;font-size:8px;color:${C.DIM}">87%</div>`;
+}
+function modeSel(sel){
+  const b=(i,a,c)=>`<div class="abs" style="left:6px;top:${30+i*74}px;width:123px;height:64px;border-radius:8px;background:${sel==i?C.ACC:C.PANEL};color:${sel==i?'#000':'#fff'};font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><div>${a}</div>${c?`<div>${c}</div>`:''}</div>`;
+  return `<div class="abs" style="left:6px;top:5px;color:${C.ACC};font-size:12px">WYBIERZ TRYB</div>`+b(0,'POZIOMICA')+b(1,'POZIOMICA','+ TIMER')+
+  `<div class="abs c" style="top:208px;font-size:8px;color:${C.DIM};font-weight:normal">zmiana pozniej: menu</div><div class="abs c" style="top:226px;font-size:8px;color:${C.DIM};font-weight:normal">KEY2: zmien  KEY1: OK</div>`;
+}
+function menu(){
+  const it=[['Tryb','Poz'],['Kalibracja','>'],['Jasnosc','80%'],['Pasek','5'],['Os lufy','Z'],['Kierunek','norm'],['Tolerancja','1'],['Glosnosc','5'],['Ekran','0'],['Usun ZERO','jest'],['Wyjdz','']];
+  const sel=10,top=3;
+  return `<div class="abs" style="left:5px;top:4px;color:${C.ACC};font-size:10px">USTAWIENIA</div><div class="abs" style="right:5px;top:4px;color:${C.DIM};font-size:10px">11/11</div>`+
+   it.slice(top,top+8).map((x,j)=>{const i=j+top;return `<div class="abs" style="left:3px;top:${20+j*25}px;width:119px;height:22px;border-radius:5px;background:${i==sel?C.ACC:C.PANEL};color:${i==sel?'#000':'#fff'};display:flex;justify-content:space-between;align-items:center;padding:0 5px;font-size:11px"><span>${x[0]}</span><span>${x[1]}</span></div>`}).join('')+
+   `<div class="abs c" style="top:228px;font-size:8px;color:${C.DIM};font-weight:normal">KEY2: dalej  KEY1: zmien</div>`;
+}
+function cal(cant,state){
+  const st={idle:['Ustaw bron','poziomo, KEY1','#fff',0],busy:['Nie ruszaj','pomiar...',C.WARN,.7],ok:['ZERO zapisane','KEY2: wyjdz',C.OK,1]}[state];
+  return `<div class="abs" style="left:6px;top:5px;color:${C.ACC};font-size:12px">KALIBRACJA</div><div class="abs" style="right:6px;top:5px;color:${C.DIM};font-size:12px">jest</div>
+  <div class="abs c" style="top:42px;font-size:24px;color:${Math.abs(cant)<=1?C.OK:'#fff'}">${cant>=0?'+':''}${cant.toFixed(2)}</div>
+  <div class="abs c" style="top:76px;font-size:11px;color:${C.DIM}">przechyl [st]</div>
+  <div class="abs c" style="top:116px;font-size:12px;color:${st[2]}">${st[0]}</div><div class="abs c" style="top:136px;font-size:12px;color:${st[2]}">${st[1]}</div>
+  <div class="abs" style="left:10px;top:166px;width:113px;height:6px;border:1px solid ${C.DIM}"><div style="width:${st[3]*100}%;height:100%;background:${state=='ok'?C.OK:C.WARN}"></div></div>
+  <div class="abs c" style="top:208px;font-size:8px;color:${C.DIM};font-weight:normal">1 s spokoju + 1 s pomiaru</div>
+  <div class="abs c" style="top:226px;font-size:8px;color:${C.DIM};font-weight:normal">KEY1: zeruj  KEY2: wyjdz</div>`;
+}
+const SETS={
+  tryby:[
+    ['Wybór trybu','pierwsze uruchomienie',modeSel(0)],
+    ['Poziomica','przechył w lewo (2 pola)',level(5,-2.4,1)],
+    ['Poziomica','w poziomie',level(5,0.3,1)],
+    ['Poziomica + timer','jak w v03',timer(-1.6,1,'1:14')],
+  ],
+  menu:[
+    ['Pasek 3 pola','przechył w prawo',level(3,1.8,1)],
+    ['Menu ustawień','start na „Wyjdz”',menu()],
+    ['Kalibracja','pomiar w toku',cal(0.84,'busy')],
+    ['ZERO w toku','KEY2 trzymany 3 s',level(5,-0.6,1,box('NIE RUSZAJ','',C.WARN,135)+`<div class="abs" style="left:16px;top:169px;width:101px;height:6px;border:1px solid ${C.DIM}"><div style="width:40%;height:100%;background:${C.WARN}"></div></div>`)],
+  ],
+};
+document.getElementById('row').innerHTML=SETS[set].map(([a,b,h])=>`<div class="dev"><div class="bez"><div class="scr">${h}</div></div><div class="cap"><b>${a}</b>${b}</div></div>`).join('');
+</script>
+</body></html>
