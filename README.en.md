@@ -17,8 +17,12 @@ Screen colour: **green** = level, **red** = canted left, **blue** = canted right
 
 ## Download and flashing
 
-Easiest way: open **[Releases](../../releases)**, download **`Wgrywarka-Poziomicy-mac.zip`** (the Mac flasher), unzip and run it.
+**Mac:** open **[Releases](../../releases)**, download **`Wgrywarka-Poziomicy-mac.zip`** (the Mac flasher), unzip and run it.
 Nothing else needs installing; the firmware is built into the program. It currently contains v04.
+
+**Windows:** there is no ready-made `.exe` yet. Install [Python 3](https://www.python.org/downloads/) and tick **Add python.exe to PATH**, download the repository (**Code → Download ZIP**), extract it and run `v04\tools\wgrywarka-python-windows.bat`. The first run needs internet access to download esptool.
+
+In the program:
 
 1. Choose the firmware: **aktualizacja** (update) keeps settings and ZERO, **pełna instalacja** (full install) erases them.
 2. Connect the StickS3 with a USB-C cable. The program detects it automatically.

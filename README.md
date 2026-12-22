@@ -17,8 +17,12 @@ Kolor ekranu: **zielony** = broń w poziomie, **czerwony** = przechył w lewo, *
 
 ## Pobieranie i wgrywanie
 
-Najprościej: w zakładce **[Releases](../../releases)** pobierz **`Wgrywarka-Poziomicy-mac.zip`**, rozpakuj i uruchom.
+**Mac:** w zakładce **[Releases](../../releases)** pobierz **`Wgrywarka-Poziomicy-mac.zip`**, rozpakuj i uruchom.
 Nie trzeba niczego instalować, a firmware jest wbudowany w program.
+
+**Windows:** nie ma jeszcze gotowego programu `.exe`. Zainstaluj Pythona 3, pobierz repozytorium (**Code → Download ZIP**), rozpakuj je i uruchom `v04\tools\wgrywarka-python-windows.bat`. [Instrukcja krok po kroku](v04/README.md#wgranie-firmware--program-wgrywarka-poziomicy).
+
+W programie:
 
 1. Wybierz firmware: **aktualizacja** zachowuje ustawienia i ZERO, **pełna instalacja** je kasuje.
 2. Podłącz StickS3 kablem USB-C. Program sam je wykryje.

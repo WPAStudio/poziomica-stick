@@ -2,12 +2,15 @@
 
 ## Wgranie firmware — program „Wgrywarka Poziomicy”
 
-Program nie wymaga instalowania Pythona ani niczego innego. Firmware jest wbudowany w program.
+Na Macu nie trzeba instalować Pythona ani niczego innego. Firmware jest wbudowany w program.
 
 - **Mac** (Intel i Apple M1–M4, jedna wersja dla obu): `Wgrywarka Poziomicy.app` (rozpakuj `Wgrywarka-Poziomicy-mac.zip`). Program nie jest podpisany przez Apple, więc przy pierwszym uruchomieniu:
   - macOS 15 (Sequoia) i nowsze: kliknij dwukrotnie → **Gotowe**, potem **Ustawienia systemowe → Prywatność i ochrona**, na dole **Otwórz mimo to** i potwierdź,
   - starsze macOS: prawy przycisk na programie → **Otwórz** → **Otwórz**.
-- **Windows:** `Wgrywarka Poziomicy.exe`. Jeśli pojawi się „System Windows ochronił ten komputer”: **Więcej informacji** → **Uruchom mimo to**.
+- **Windows:** gotowego pliku `.exe` nie ma w Releases. Ten sam program uruchomisz przez Pythona:
+  1. Zainstaluj [Pythona 3](https://www.python.org/downloads/) i zaznacz przy tym **Add python.exe to PATH**.
+  2. Na stronie repozytorium wybierz **Code → Download ZIP** i rozpakuj całe archiwum.
+  3. Kliknij dwukrotnie `v04\tools\wgrywarka-python-windows.bat`. Pierwsze uruchomienie wymaga internetu, bo pobiera esptool. Jeśli pojawi się „System Windows ochronił ten komputer”: **Więcej informacji** → **Uruchom mimo to**.
 
 Obsługa:
 1. **Firmware**: wybierz z listy (domyślnie „aktualizacja”) albo „Inny plik…”. Pod listą widać, czy plik zachowa ustawienia i ZERO, czy je skasuje.
