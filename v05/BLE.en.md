@@ -2,6 +2,8 @@
 
 [Polski](BLE.md) | **English**
 
+> This page covers the base protocol. Optional extensions (tolerance verdict, timer run IDs, persistent boot ID, 3 s position history) are currently documented only in [Polish](BLE.md#rozszerzenia-wersja-1). They use separate characteristics and do not change anything below.
+
 The level is a peripheral (GATT server). It advertises as `Poziomica-XXXX` and accepts one connection at a time, without pairing. Numbers are **little-endian**. The packets below are at most 20 bytes, so no MTU negotiation is needed. Scan by service UUID, not by name.
 
 | Item | UUID | Operations |
@@ -90,7 +92,7 @@ Status: 0 OK, 1 bad data, 2 busy, 3 failed, 4 started.
 | 0x03 | u8 | shot threshold: 0 = 3 g, 1 = 5 g, 2 = 8 g, 3 = 12 g, 4 = 2 g, 5 = 4 g, 6 = 6 g, 7 = 10 g |
 | 0x04 | u16 | dead time after a shot, 80–5000 ms (default 150) |
 | 0x05 | u16 | resend shots from this number (last 64 are kept) |
-| 0x06 | – | new series: counter reset, new session number |
+| 0x06 | – | new series: counter reset, new session number. Clears the shot buffer immediately, does not stop the timer |
 | 0x07 | u8 | state rate, 1–50 Hz (until power-off) |
 
 Commands 0x02–0x04 are remembered after power-off.

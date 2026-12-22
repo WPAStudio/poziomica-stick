@@ -12,10 +12,15 @@ bool bleNextCommand(BleCommand &c);
 bool bleStateWanted();                   // ktos subskrybuje
 bool bleShotWanted();
 void bleSetInfo(const InfoPkt &p);
-void bleSendState(const StatePkt &p);
+bool bleSendState(const StatePkt &p);
 bool bleSendShot(const ShotPkt &p);      // false = sprobuj ponownie
 bool bleTimerWanted();
 bool bleSendTimer(const TimerPkt &p);
+// Rozszerzenia: *Set zapisuje wartosc do odczytu, *Send dodatkowo wysyla powiadomienie
+enum BleExt : uint8_t { BX_INFO, BX_SHOT, BX_TIMER, BX_HISTORY, BX_N };
+bool bleExtWanted(BleExt x);
+void bleExtSet(BleExt x, const void *d, size_t len);
+bool bleExtNotify(BleExt x, const void *d, size_t len);
 bool bleReply(uint8_t op, uint8_t status);
 bool bleWaveWanted();
 int  blePayload();                       // ile bajtow miesci jeden notify (MTU - 3)

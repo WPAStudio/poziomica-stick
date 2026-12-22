@@ -27,6 +27,9 @@
 #include "attitude.h"
 #include "shot.h"
 #include "wave.h"
+#include "timerlog.h"
+#include "shotlog.h"
+#include "aim.h"
 #include "imu_fifo.h"
 #include "ble_link.h"
 
@@ -53,7 +56,7 @@ static const float    SHOT_G[]     = {3.0f, 5.0f, 8.0f, 12.0f, 2.0f, 4.0f, 6.0f,
 static const uint8_t  N_SHOT       = sizeof(SHOT_G) / sizeof(SHOT_G[0]);
 static const uint16_t DEAD_MIN_MS = 80, DEAD_MAX_MS = 5000;         // martwy czas po strzale
 static const uint8_t  RATE_MAX_HZ  = 50;
-static const uint8_t  SHOT_BUF     = 64;                            // tyle ostatnich strzalow mozna pobrac ponownie
+static const uint8_t  SHOT_BUF     = ShotLog::SIZE;                            // tyle ostatnich strzalow mozna pobrac ponownie
 
 static const uint16_t C_BG    = 0x0000;
 static const uint16_t C_PANEL = 0x18C3;
@@ -132,6 +135,16 @@ static void loadLink() {
   prefs.end();
 }
 
+// Trwaly identyfikator: instalacja (losowa, do skasowania pamieci) + numer uruchomienia
+static uint32_t installId = 0, bootNo = 0;
+static void loadBootId() {
+  if (!prefs.begin("stick", false)) return;           // 0 = nieznany
+  uint32_t id = prefs.getUInt("inst", 0), no = prefs.getUInt("boot", 0) + 1;
+  if (!id) { do id = esp_random(); while (!id); if (!prefs.putUInt("inst", id)) id = 0; }
+  if (no && prefs.putUInt("boot", no)) { installId = id; bootNo = no; }
+  prefs.end();
+}
+
 // ------------------------- STAN --------------------------------------
 static M5Canvas cv(&M5.Display);
 static int W = 135, H = 240;
@@ -194,6 +207,8 @@ static ImuFifo      imu;
 static bool         imuFast = false;       // FIFO dziala (bez niego poziomica dziala, ale nie ma strzalow)
 static ShotDetector detector;
 static WaveRecorder wave;
+static AimHistory   aim;
+static int16_t centi(float v) { return (int16_t)lroundf(constrain(v * 100.0f, -32766.0f, 32766.0f)); }
 
 static bool zeroActive() { return S.cal && S.calAxis == S.axis; }
 static Attitude attitudeOf(V3 v) { return computeAttitude(v, S.axis, S.invert, zeroActive() ? S.ref : nullptr); }
@@ -223,13 +238,20 @@ static void imuUpdate() {
   static V3 sum = {0, 0, 0};
   static int n = 0;
   static uint32_t drops = 0;
-  if (imu.drops != drops) { drops = imu.drops; wave.gap(); }
+  if (imu.drops != drops) { drops = imu.drops; wave.gap(); aim.gap(); }
   imu.read([](V3 a, uint32_t t) {
     ShotEvent e;
     wave.push(a);
     if (detector.push(a, t, axisComp(S.axis), e)) onShot(e);
     sum = add(sum, a);
-    if (++n == ShotDetector::BLOCK) { levelSample(mul(sum, 1.0f / n)); sum = {0, 0, 0}; n = 0; }
+    if (++n == ShotDetector::BLOCK) {
+      levelSample(mul(sum, 1.0f / n)); sum = {0, 0, 0}; n = 0;
+      static bool odd = false;
+      if ((odd = !odd)) {                      // co 20 ms: te same wygladzone katy co w pakiecie Stan
+        Attitude p = attitudeOf(g);
+        aim.push(p.valid ? AimSample{centi(p.cant), centi(p.pitch - L.pitchOff)} : AimSample{AIM_INVALID, AIM_INVALID}, t);
+      }
+    }
   });
 }
 
@@ -310,11 +332,15 @@ static float calProgress() {
 // =====================================================================
 static uint32_t presetMs() { return (uint32_t)PRESETS_S[S.preset] * 1000UL; }
 
-static void timerReset() { ts = T_IDLE; tRemain = presetMs(); lastSec = -1; }
+static TimerLog timerLog;
+
+static void timerReset(uint8_t why = TE_STOPPED) { timerLog.reset(millis(), why); ts = T_IDLE; tRemain = presetMs(); lastSec = -1; }
 
 static void timerStart() {
+  uint32_t now = millis();
+  timerLog.start(now, PRESETS_S[S.preset]);
   tRemain = presetMs();
-  tEnd = millis() + tRemain;
+  tEnd = now + tRemain;
   ts = T_RUN;
   lastSec = PRESETS_S[S.preset];
   say(lastSec);                 // od razu mowi czas startowy
@@ -324,6 +350,7 @@ static void timerUpdate() {
   if (ts != T_RUN) return;
   int32_t r = (int32_t)(tEnd - millis());
   if (r <= 0) {
+    timerLog.finish();
     ts = T_DONE; tRemain = 0; tDoneAt = millis();
     say(0);
     return;
@@ -339,18 +366,20 @@ static void timerUpdate() {
 // =====================================================================
 //  BLE: eTarget
 // =====================================================================
-static ShotPkt  shotBuf[SHOT_BUF];
-static uint16_t shotCount = 0;             // strzaly w serii (numeracja od 1)
-static uint16_t shotSent = 0;              // ostatni wyslany numer
+static ShotLog  shots;                     // strzaly w serii (numeracja od 1)
 static uint16_t session = 0;
-static uint8_t  stateHz = 10;
+static uint16_t seriesNo = 0;              // od 1 w tym uruchomieniu
+static uint16_t histNo = 0;                // History w trakcie wysylania (0 = zadna)
+static int      histPos = 0;               // -1 = naglowek, potem numer probki
+#ifndef STATE_HZ
+#define STATE_HZ 10
+#endif
+static uint8_t  stateHz = STATE_HZ;
 static bool     bleUp = false;             // stan z ostatniego linkUpdate()
 static bool     zeroRemote = false;        // ZERO zlecone z telefonu - czeka na odpowiedz
 static uint32_t shotFlashUntil = 0;
 static uint16_t waveNo = 0;                // przebieg w trakcie wysylania (0 = zaden)
 static int      wavePos = 0;               // -1 = naglowek, potem numer probki
-
-static int16_t centi(float v) { return (int16_t)lroundf(constrain(v * 100.0f, -32767.0f, 32767.0f)); }
 
 static InfoPkt infoPkt() {
   return {PROTO_VERSION, FW_VERSION, L.shotIdx, stateHz, (uint16_t)(SHOT_G[L.shotIdx] * 100), L.deadMs, SHOT_BUF, (uint8_t)wave.slotCount()};
@@ -373,8 +402,11 @@ static void applyLink() {
 }
 
 static void newSeries() {
-  session = (uint16_t)esp_random();
-  shotCount = shotSent = 0;
+  uint16_t old = session;
+  do session = (uint16_t)esp_random(); while (session == old || session == 0);
+  seriesNo++;
+  shots.clear();
+  histNo = 0;
   waveNo = 0;
   wave.reset();
 }
@@ -384,16 +416,27 @@ static void onShot(const ShotEvent &e) {
   Serial.printf("[STRZAL] t=%u peak=%.1f%s g  %u ms  wzdluz lufy %u%%  cant=%.2f pitch=%.2f%s\n", (unsigned)e.tMs, e.peak,
                 e.clipped ? "+" : "", e.durMs, e.axialPct, a.cant, a.pitch - L.pitchOff, e.preOk ? "" : " (niepewne)");
   if (menuOpen || modeSelect || calScreen || calBusy()) return;    // obsluga urzadzenia, nie strzelanie
-  shotCount++;
+  uint16_t no = shots.count() + 1;
   ShotPkt p = {};
   p.ver = PROTO_VERSION;
   p.flags = (a.valid ? HF_ANGLES : 0) | (e.clipped ? HF_CLIPPED : 0) | (e.preOk ? 0 : HF_UNCERTAIN) |
             (zeroActive() ? HF_ZEROED : 0) | (L.pitchOff != 0 ? HF_PITCH_ZEROED : 0);
-  p.session = session; p.tMs = e.tMs; p.no = shotCount;
+  p.session = session; p.tMs = e.tMs; p.no = no;
   p.cant = centi(a.cant); p.pitch = centi(a.pitch - L.pitchOff);
   p.peak = (uint16_t)lroundf(e.peak * 100); p.durMs = e.durMs; p.axialPct = e.axialPct;
-  shotBuf[shotCount % SHOT_BUF] = p;
-  wave.shot(shotCount);
+
+  float tol = TOLERANCES[S.tolIdx];
+  RunMatch r = timerLog.match(e.tMs);
+  ShotExtPkt x = {};
+  x.ver = EXT_VERSION;
+  x.flags = a.valid && e.preOk ? XF_VERDICT | (fabsf(a.cant) <= tol ? XF_WITHIN : 0) : 0;
+  x.session = session; x.no = no;
+  x.tolerance = (uint16_t)centi(tol);
+  x.runId = r.id; x.elapsedMs = r.elapsed; x.runState = r.state; x.runTotalS = (uint8_t)r.totalS;
+  x.seriesNo = seriesNo; x.bootLow = (uint16_t)bootNo;
+  shots.add(p, x);
+  wave.shot(no);
+  aim.shot(no, e.tMs);
   lastActivity = millis();
   shotFlashUntil = millis() + 500;
 }
@@ -421,12 +464,23 @@ static uint8_t runCommand(const BleCommand &c) {
       break;
     case CMD_RESEND:
       if (c.len != 3 || u16 == 0) return RS_BAD;
-      if (u16 <= shotCount) shotSent = u16 - 1;
+      shots.resend(u16);
       return RS_OK;
     case CMD_NEW_SERIES: newSeries(); return RS_OK;
     case CMD_RATE:
       if (c.len != 2 || d[1] == 0 || d[1] > RATE_MAX_HZ) return RS_BAD;
       stateHz = d[1]; applyLink();
+      return RS_OK;
+    case CMD_HISTORY:
+      if (c.len != 3 || u16 == 0) return RS_BAD;
+      if (histNo) return RS_BUSY;
+      if (!bleExtWanted(BX_HISTORY) || !aim.has(u16, shots.count())) return RS_FAILED;
+      histNo = u16; histPos = -1;
+      return RS_STARTED;
+    case CMD_SAFE_SERIES:
+      if (c.len != 5) return RS_BAD;
+      if (u16 != session || (d[3] | (d[4] << 8)) != shots.count()) return RS_FAILED;
+      newSeries();
       return RS_OK;
     case CMD_GET_WAVE:
       if (c.len != 3 || u16 == 0) return RS_BAD;
@@ -470,13 +524,15 @@ static void waveUpdate() {
   }
 }
 
+static uint8_t timerState() { return S.mode != MODE_TIMER ? TS_OFF : ts == T_RUN ? TS_RUNNING : ts == T_DONE ? TS_DONE : TS_READY; }
+
 // Czas timera: od razu po kazdej zmianie (start, stop, wybor czasu, koniec, tryb) i co 500 ms dla synchronizacji.
 static void timerLinkUpdate(uint32_t now) {
   static uint8_t lastSt = 0xFF;
   static uint16_t lastTotal = 0;
   static uint32_t lastEnd = 0, lastSend = 0;
   if (!bleTimerWanted()) { lastSt = 0xFF; return; }   // nowy odbiorca dostanie stan od razu
-  uint8_t st = S.mode != MODE_TIMER ? TS_OFF : ts == T_RUN ? TS_RUNNING : ts == T_DONE ? TS_DONE : TS_READY;
+  uint8_t st = timerState();
   uint16_t total = PRESETS_S[S.preset];
   if (st == lastSt && total == lastTotal && tEnd == lastEnd && now - lastSend < 500) return;
   TimerPkt p = {PROTO_VERSION, st, now, 0, total};
@@ -486,6 +542,52 @@ static void timerLinkUpdate(uint32_t now) {
   lastSt = st; lastTotal = total; lastEnd = tEnd; lastSend = now;
 }
 
+// Jeden pakiet History na obieg (5 ms), zeby nie wypierac Stanu i strzalow.
+static void historyUpdate() {
+  if (!histNo) return;
+  if (!bleExtWanted(BX_HISTORY)) { histNo = 0; return; }
+  if (!aim.has(histNo, shots.count())) {              // nadpisana nowszym strzalem
+    if (bleReply(CMD_HISTORY, RS_FAILED)) histNo = 0;
+    return;
+  }
+  const AimHistory::Info &i = aim.get(histNo);
+  if (histPos < 0) {
+    HistoryHeader h = {histNo, 0xFFFF, session, i.count, i.first, i.last, AimHistory::RATE_HZ, 0};
+    if (bleExtNotify(BX_HISTORY, &h, sizeof(h))) histPos = 0;
+  } else if (histPos < i.count) {
+    int n = min(4, i.count - histPos);
+    HistoryChunk h = {histNo, (uint16_t)histPos, {}};
+    memcpy(h.v, aim.data(histNo) + histPos, n * sizeof(AimSample));
+    if (bleExtNotify(BX_HISTORY, &h, 4 + n * sizeof(AimSample))) histPos += n;
+  } else if (bleReply(CMD_HISTORY, RS_OK)) histNo = 0;
+}
+
+// Wysyla pakiet, gdy sie zmienil, pojawil sie odbiorca albo minal okres (0 = bez powtarzania).
+template <typename T> struct ExtSender {
+  T last = {}; bool sent = false; bool have = false; uint32_t at = 0;
+  void update(BleExt x, const T &p, uint32_t now, uint32_t repeatMs) {
+    bool changed = !have || memcmp(&p, &last, sizeof(p)) != 0;
+    if (changed) { last = p; have = true; sent = false; bleExtSet(x, &p, sizeof(p)); }
+    if (!bleExtWanted(x)) { sent = false; return; }
+    if (sent && !(repeatMs && now - at >= repeatMs)) return;
+    if (bleExtNotify(x, &p, sizeof(p))) { sent = true; at = now; }
+  }
+};
+
+static void extUpdate(uint32_t now) {
+  static ExtSender<ExtInfoPkt> info;
+  static ExtSender<TimerExtPkt> timer;
+  uint8_t caps = EC_SHOTEXT | EC_TIMEREXT | (aim.slotCount() && imuFast ? EC_HISTORY : 0);
+  info.update(BX_INFO, {EXT_VERSION, caps, session, installId, bootNo, (uint16_t)centi(TOLERANCES[S.tolIdx]), seriesNo,
+                        AimHistory::LEN * 1000 / AimHistory::RATE_HZ, AimHistory::RATE_HZ, (uint8_t)aim.slotCount()}, now, 0);
+  timerLog.prune(now);
+  const TimerRun &r = timerLog.last();
+  timer.update(BX_TIMER, {EXT_VERSION, timerState(), r.reason, 0, r.id, r.start, r.id ? r.end() : 0, r.totalS,
+                          (uint16_t)bootNo, seriesNo}, now, 1000);
+}
+
+static uint32_t statSlots = 0, statLost = 0;          // diagnostyka na porcie USB
+
 static void linkUpdate() {
   static uint32_t lastState = 0, lastBat = 0;
   static int bat = -1;
@@ -493,7 +595,7 @@ static void linkUpdate() {
   bleUp = bleConnected();
   if (bleUp) lastActivity = now;                      // polaczony z eTarget = nie wylaczaj sie
   bool shotSub = bleShotWanted();
-  if (!shotSub) shotSent = shotCount;                 // po polaczeniu leca nowe strzaly, zalegle przez CMD_RESEND
+  if (!shotSub) shots.skipAll();                 // po polaczeniu leca nowe strzaly, zalegle przez CMD_RESEND
 
   BleCommand c;
   while (bleNextCommand(c)) bleReply(c.data[0], runCommand(c));
@@ -503,16 +605,22 @@ static void linkUpdate() {
     bleReply(CMD_ZERO_CANT, calSt == CAL_OK ? RS_OK : RS_FAILED);
   }
 
-  if (shotSub && shotSent < shotCount) {              // po jednym na obieg; nieudane ponawiamy
-    if (shotCount - shotSent > SHOT_BUF) shotSent = shotCount - SHOT_BUF;
-    if (bleSendShot(shotBuf[(shotSent + 1) % SHOT_BUF])) shotSent++;
+  if (shotSub) {                                      // po jednym pakiecie na obieg; nieudane ponawiamy
+    shots.pump(bleExtWanted(BX_SHOT), bleSendShot, [](const ShotExtPkt &x) {
+      bleExtSet(BX_SHOT, &x, sizeof(x));
+      return bleExtNotify(BX_SHOT, &x, sizeof(x));
+    });
   }
+  extUpdate(now);
 
   timerLinkUpdate(now);
+  historyUpdate();
   waveUpdate();
 
-  if (now - lastState < 1000u / stateHz) return;
-  lastState = now;
+  uint32_t period = 1000u / stateHz, late = now - lastState;
+  if (late < period) return;
+  lastState = late < 3 * period ? lastState + period : now;   // staly rytm; krotkie opoznienie wyrownuje nastepny pakiet
+  statSlots++;
   if (!bleStateWanted()) return;
   if (bat < 0 || now - lastBat > 5000) { lastBat = now; bat = M5.Power.getBatteryLevel(); }
   StatePkt p = {};
@@ -522,8 +630,8 @@ static void linkUpdate() {
             (L.pitchOff != 0 ? SF_PITCH_ZEROED : 0);
   p.session = session; p.tMs = now;
   p.cant = centi(cant); p.pitch = centi(pitch - L.pitchOff);
-  p.shots = shotCount; p.battery = bat < 0 ? 255 : (uint8_t)bat;
-  bleSendState(p);
+  p.shots = shots.count(); p.battery = bat < 0 ? 255 : (uint8_t)bat;
+  if (!bleSendState(p)) statLost++;
 }
 
 // =====================================================================
@@ -531,7 +639,7 @@ static void linkUpdate() {
 // =====================================================================
 static void menuAction() {
   switch (menuSel) {
-    case M_MODE:    S.mode = (S.mode == MODE_TIMER) ? MODE_LEVEL : MODE_TIMER; timerReset(); break;
+    case M_MODE:    S.mode = (S.mode == MODE_TIMER) ? MODE_LEVEL : MODE_TIMER; timerReset(TE_MODE); break;
     case M_CAL:     menuOpen = false; calScreen = true; calSt = CAL_OFF; return;
     case M_BRIGHT:  S.brIdx = (S.brIdx + 1) % N_BR; applyBrightness(); break;
     case M_BARS:    S.bars5 = !S.bars5; break;
@@ -696,7 +804,7 @@ static void drawZeroHold(int x, int y, int w) {
 // polaczenie z eTarget i liczba strzalow (lewy dolny rog); po strzale na chwile zmienia kolor
 static void drawLink(int x, int y) {
   if (!bleUp) return;
-  char buf[12]; snprintf(buf, sizeof(buf), "BT %u", shotCount);
+  char buf[12]; snprintf(buf, sizeof(buf), "BT %u", shots.count());
   bool hit = millis() < shotFlashUntil;
   cv.setFont(&fonts::Font2);
   int w = cv.textWidth(buf) + 8;
@@ -948,6 +1056,7 @@ void setup() {
 
   loadSettings();
   loadLink();
+  loadBootId();
   M5.Display.setRotation(S.flip ? 2 : 0);
   applyBrightness();
   W = M5.Display.width(); H = M5.Display.height();
@@ -975,12 +1084,16 @@ void setup() {
     auto *m = (WaveSample *)heap_caps_malloc(slots * one, MALLOC_CAP_SPIRAM);
     if (!m) { slots = 8; m = (WaveSample *)malloc(slots * one); }
     wave.begin(m, m ? slots : 0);
+    slots = AimHistory::MAX_SLOTS;
+    auto *h = (AimSample *)heap_caps_malloc(slots * AimHistory::LEN * sizeof(AimSample), MALLOC_CAP_SPIRAM);
+    if (!h) { slots = 8; h = (AimSample *)malloc(slots * AimHistory::LEN * sizeof(AimSample)); }
+    aim.begin(h, h ? slots : 0);
   }
   newSeries();
   applyLink();
   bool bleOk = L.ble && bleEnable(infoPkt());
-  Serial.printf("[BLE] %s  [IMU] FIFO %s  prog=%.0f g  przebiegi=%d\n", L.ble ? (bleOk ? bleName() : "BLAD") : "wyl", imuFast ? "ok" : "BLAD",
-                SHOT_G[L.shotIdx], wave.slotCount());
+  Serial.printf("[BLE] %s  [IMU] FIFO %s  prog=%.0f g  przebiegi=%d historia=%d start=%u\n", L.ble ? (bleOk ? bleName() : "BLAD") : "wyl", imuFast ? "ok" : "BLAD",
+                SHOT_G[L.shotIdx], wave.slotCount(), aim.slotCount(), (unsigned)bootNo);
   timerReset();
   lastActivity = millis();
 }
@@ -999,16 +1112,31 @@ static void autoOff() {
   }
 }
 
+// Czujnik, timer i lacze. Wolane takze w polowie rysowania, bo caly ekran zajmuje ok. 20 ms.
+static void service() {
+  static uint32_t lastImu = 0, lastLink = 0;
+  uint32_t now = millis();
+  if (now - lastImu >= 10) { lastImu = now; imuUpdate(); computeCant(); }
+  if (S.mode == MODE_TIMER) timerUpdate();
+  if (now - lastLink >= 5) { lastLink = now; linkUpdate(); }
+}
+
 void loop() {
-  static uint32_t lastImu = 0, lastDraw = 0, lastLog = 0, lastLink = 0;
+  static uint32_t lastDraw = 0, lastLog = 0;
+  static uint32_t prevLoop = 0, maxLoop = 0, lastStat = 0;
   M5.update();
   uint32_t now = millis();
+  if (prevLoop) maxLoop = max(maxLoop, now - prevLoop);
+  prevLoop = now;
+  if (now - lastStat >= 5000) {
+    Serial.printf("[LACZE] stan %u Hz: %.1f okresow/s, odrzucone %u, najdluzszy obieg %u ms, fifo_drops=%u\n", stateHz,
+                  statSlots * 1000.0f / (now - lastStat), (unsigned)statLost, (unsigned)maxLoop, (unsigned)imu.drops);
+    statSlots = statLost = maxLoop = 0; lastStat = now;
+  }
 
-  if (now - lastImu >= 10) { lastImu = now; imuUpdate(); computeCant(); }
+  service();
   handleButtons();
   calUpdate();
-  if (now - lastLink >= 5) { lastLink = now; linkUpdate(); }
-  if (S.mode == MODE_TIMER) timerUpdate();
   autoOff();
 
   // obrot ekranu mogl sie zmienic w menu
@@ -1024,6 +1152,7 @@ void loop() {
     else if (calScreen)         drawCal();
     else if (S.mode == MODE_LEVEL) drawLevel();
     else                        drawMain();
+    service();
     cv.pushSprite(0, 0);
   }
   if (now - lastLog >= 500) {

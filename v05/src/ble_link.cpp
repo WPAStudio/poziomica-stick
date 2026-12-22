@@ -3,7 +3,7 @@
 #include "ble_link.h"
 
 static BLEServer         server;
-static BLECharacteristic chState, chShot, chCmd, chInfo, chWave, chTimer;
+static BLECharacteristic chState, chShot, chCmd, chInfo, chWave, chTimer, chExt[BX_N];
 static QueueHandle_t     cmdQ = nullptr;
 static bool              started = false;
 static char              name[24] = "";
@@ -30,6 +30,13 @@ static bool setupServer(const InfoPkt &info) {
   chInfo  = svc.createCharacteristic(BLEUUID(UUID_INFO), BLEProperty::Read, BLEPermission::ReadOpen);
   chWave  = svc.createCharacteristic(BLEUUID(UUID_WAVE), BLEProperty::Notify, BLEPermission::None);
   chTimer = svc.createCharacteristic(BLEUUID(UUID_TIMER), BLEProperty::Read | BLEProperty::Notify, BLEPermission::ReadOpen);
+  static const char *const extUuid[BX_N] = {UUID_EXTINFO, UUID_SHOTEXT, UUID_TIMEREXT, UUID_HISTORY};
+  for (int i = 0; i < BX_N; i++) {
+    bool rd = i != BX_HISTORY;
+    chExt[i] = svc.createCharacteristic(BLEUUID(extUuid[i]), rd ? BLEProperty::Read | BLEProperty::Notify : BLEProperty::Notify,
+                                        rd ? BLEPermission::ReadOpen : BLEPermission::None);
+    if (!chExt[i]) return false;
+  }
   if (!chTimer || !chState || !chShot || !chCmd || !chInfo || !chWave) return false;
   chCmd.onWrite([](BLECharacteristic &c, const BLEConnInfo &) {     // watek BLE: tylko do kolejki
     size_t len = 0;
@@ -74,10 +81,10 @@ bool bleStateWanted() { return started && chState.getSubscribedCount() > 0; }
 bool bleShotWanted()  { return started && chShot.getSubscribedCount() > 0; }
 void bleSetInfo(const InfoPkt &p) { if (started) chInfo.setValue(raw(p), sizeof(p)); }
 
-void bleSendState(const StatePkt &p) {
-  if (!started) return;
+bool bleSendState(const StatePkt &p) {
+  if (!started) return false;
   chState.setValue(raw(p), sizeof(p));
-  chState.notify(raw(p), sizeof(p));
+  return (bool)chState.notify(raw(p), sizeof(p));
 }
 bool bleSendShot(const ShotPkt &p) {
   if (!started) return false;
@@ -90,6 +97,9 @@ bool bleSendTimer(const TimerPkt &p) {
   chTimer.setValue(raw(p), sizeof(p));
   return (bool)chTimer.notify(raw(p), sizeof(p));
 }
+bool bleExtWanted(BleExt x) { return started && chExt[x].getSubscribedCount() > 0; }
+void bleExtSet(BleExt x, const void *d, size_t len) { if (started) chExt[x].setValue((const uint8_t *)d, len); }
+bool bleExtNotify(BleExt x, const void *d, size_t len) { return started && (bool)chExt[x].notify((const uint8_t *)d, len); }
 bool bleReply(uint8_t op, uint8_t status) {
   if (!started) return false;
   ReplyPkt r = {op, status};
