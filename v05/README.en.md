@@ -4,7 +4,7 @@
 
 **New in v05:** BLE connection to the eTarget app. The device sends left/right cant, up/down pitch and detected shots. Developer documentation: [BLE.en.md](BLE.en.md).
 
-> v05 works on the device (Bluetooth, position, reaction to taps), but **it has not been verified at the range yet**. The proven version is [v04](../v04/).
+> v05 works on the device and connects to eTarget (Bluetooth, position, reaction to taps), but **it has not been verified at the range yet**. The proven version is [v04](../v04/).
 
 - Bluetooth is on by default. When connected, the screen shows **BT** and the shot count.
 - Updating from v04 keeps settings and ZERO, but the sensor runs in a different mode, so **set ZERO again after updating**.

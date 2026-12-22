@@ -34,7 +34,7 @@ For buttons, menu, calibration and flashing v05 from the terminal, see [v05/READ
 
 | Folder | What's new |
 |---|---|
-| [`v05/`](v05/) | **in testing** – BLE connection to the eTarget app: cant, pitch and shot detection ([protocol](v05/BLE.en.md)) |
+| [`v05/`](v05/) | **works with the eTarget app** over Bluetooth: cant, pitch and shot detection; not yet verified at the range ([protocol](v05/BLE.en.md)) |
 | [`v04/`](v04/) | **current** – level-only mode with a segment bar, brightness, calibration from the menu, Mac flasher app |
 | [`v03/`](v03/) | settings menu, tolerance, auto power-off |
 | [`v02/`](v02/) | ElevenLabs voice |

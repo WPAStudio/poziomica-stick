@@ -34,7 +34,7 @@ Szczegóły, obsługa przycisków, menu i kalibracja są w [v04/README.md](v04/R
 
 | Folder | Co nowego |
 |---|---|
-| [`v05/`](v05/) | **w testach** – połączenie BLE z eTarget: przechył, pochylenie i wykrywanie strzałów ([protokół](v05/BLE.md)) |
+| [`v05/`](v05/) | **działa z eTarget** przez Bluetooth: przechył, pochylenie i wykrywanie strzałów; przed testem na strzelnicy ([protokół](v05/BLE.md)) |
 | [`v04/`](v04/) | **aktualna** – tryb „sama poziomica” z paskiem pól, jasność, kalibracja z menu, wgrywarka .app |
 | [`v03/`](v03/) | menu ustawień, tolerancja, autowyłączenie |
 | [`v02/`](v02/) | głos ElevenLabs |

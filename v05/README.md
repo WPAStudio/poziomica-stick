@@ -2,7 +2,7 @@
 
 **Polski** | [English](README.en.md)
 
-> v05 działa na urządzeniu (Bluetooth, położenie, reakcja na stuknięcia), ale **nie była jeszcze sprawdzona na strzelnicy**. Sprawdzona wersja to [v04](../v04/).
+> v05 działa na urządzeniu i łączy się z eTarget (Bluetooth, położenie, reakcja na stuknięcia), ale **nie była jeszcze sprawdzona na strzelnicy**. Sprawdzona wersja to [v04](../v04/).
 
 **Nowe w v05:** połączenie BLE z programem eTarget. Urządzenie wysyła przechył lewo/prawo, pochylenie przód/tył i wykryte strzały. Opis dla programisty: [BLE.md](BLE.md).
 
