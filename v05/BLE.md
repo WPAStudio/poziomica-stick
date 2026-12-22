@@ -317,4 +317,14 @@ W przykładzie z przepełnieniem koniec jest liczbowo mniejszy od startu, a ró�
 - zerwanie połączenia, także między Shot a ShotExt, ponowne odtwarzanie, pełne bufory radia, ponad 64 strzały, klient bez rozszerzeń,
 - wszystkie przykłady HEX z tego dokumentu.
 
-**Jeszcze niesprawdzone na sprzęcie:** transmisja rozszerzeń przez Bluetooth, rzeczywista częstotliwość odbioru przy 10, 25 i 50 Hz razem z innymi pakietami, polecenia 0x09 i 0x0A oraz odtwarzanie po przerwie. Służy do tego `uv run tools/ble_test.py`. Prawdziwe strzały i telefon z Androidem też nie były sprawdzane.
+**Na sticku przez Bluetooth (`tools/ble_test.py`, odbiornik: Mac):**
+
+| Cel | Odebrano | Największa luka między pakietami (zegar sticka) |
+|---|---|---|
+| 10 Hz | 10,0 Hz | 119 ms |
+| 25 Hz | 25,2 Hz | 60 ms |
+| 50 Hz | 50,1 Hz | 36 ms |
+
+Pomiar po ok. 10 s, równolegle z pakietami Timer i TimerExt, poleceniami 0x05 i odtwarzaniem strzałów. Potwierdzono też: kolejność Shot → ShotExt, komplet rozszerzeń, przypisanie do odliczania, History (150 próbek), odmowę 0x0A, status 1 dla nieznanego polecenia odtworzenie strzałów po przerwie (stare bez zmian, nowe dosłane) oraz brak przypisania strzałów po ręcznym zatrzymaniu timera. Wynik końcowy: 18/18.
+
+**Jeszcze niesprawdzone na sprzęcie:** udane 0x0A, przepełnienie zegara, telefon z Androidem i prawdziwe strzały.

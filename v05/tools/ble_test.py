@@ -21,7 +21,7 @@ results = []
 
 
 def check(ok, what):
-    results.append(ok)
+    results.append(bool(ok))
     print(("  OK    " if ok else "  BLAD  ") + what)
 
 
@@ -72,6 +72,19 @@ def shots(link, start=0):
     return out, order and prev is None
 
 
+def expected_run(t, timer):
+    """(stan, odliczanie) strzalu z chwili t wedlug ostatniego odliczania; None = dotyczy wczesniejszego"""
+    _, state, reason, _, run, start, end, total, _, _ = struct.unpack("<BBBBHIIHHH", timer)
+    since = (t - start) & 0xFFFFFFFF
+    if run == 0 or since >= 1 << 31:
+        return None
+    if reason in (2, 3) and (t - end) & 0xFFFFFFFF < 1 << 31:
+        return 0, 0
+    if reason == 1 and state != 3 and since >= total * 1000:
+        return None                        # po czasie i po resecie: chwila resetu nie jest znana
+    return (1 if since < total * 1000 else 2), run
+
+
 async def main():
     from bleak import BleakScanner
     find = lambda: BleakScanner.find_device_by_filter(lambda _d, a: SERVICE in a.service_uuids, timeout=15)
@@ -84,7 +97,7 @@ async def main():
         hz0 = (await a.c.read_gatt_char(INFO))[3]
         print(f"uruchomienie {x[4]}, seria {x[6]}, tolerancja {x[5] / 100} st, historia {x[7]} ms x {x[9]} strzalow")
         check(x[0] == 1 and x[1] == 7 and x[3] and x[4], "ExtInfo")
-        print("\n>>> Uruchom timer (KEY1) i przez 30 s stukaj w obudowe co kilka sekund <<<")
+        print("\n>>> Ustaw czas 120 s (KEY2), uruchom timer (KEY1) i przez 30 s stukaj w obudowe co kilka sekund <<<")
         for hz in (10, 25, 50):
             check(await a.cmd(bytes([7, hz])) == 0, f"ustawienie {hz} Hz")
             n = len(a.log)
@@ -116,7 +129,7 @@ async def main():
         ses = struct.unpack_from("<H", a.of(STATE)[-1], 2)[0]
         check(await a.cmd(struct.pack("<BHH", 10, ses, 65535)) == 3, "0x0A odmawia, gdy numer sie nie zgadza")
         check(await a.cmd(b"\x63") == 1, "nieznane polecenie = status 1")
-    print("\n>>> Rozlaczone. Zatrzymaj timer (KEY1), potem stuknij 2 razy. Masz 12 s <<<")
+    print("\n>>> Rozlaczone. Zatrzymaj timer JEDNYM nacisnieciem KEY1 (ma pokazac 2:00), potem stuknij 2 razy. Masz 12 s <<<")
     await asyncio.sleep(12)
     dev = await find()
     check(dev is not None, "poziomica znowu sie rozglasza")
@@ -129,7 +142,21 @@ async def main():
             check(order and all(again[k] == first[k] for k in same) and bool(same), f"{len(same)} starych strzalow identycznych po przerwie")
             new = [k for k in again if first and k > max(first)]
             check(bool(new), f"strzaly z przerwy: {new}")
-            check(bool(new) and again[new[-1]][1][18] == 0, "ostatni strzal po recznym resecie: bez odliczania")
+            timer = await b.c.read_gatt_char(TIMEREXT)
+            print(f"        timer: stan {timer[1]}, zakonczenie {timer[2]}, odliczanie {struct.unpack_from('<H', timer, 4)[0]}")
+            bad, after_stop = [], 0
+            for k in new:
+                s, x = again[k]
+                got = x[18], struct.unpack_from("<H", x, 8)[0]
+                want = expected_run(struct.unpack_from("<I", s, 4)[0], timer)
+                print(f"        strzal {k}: {['bez odliczania', 'w trakcie', 'po czasie'][got[0]]}, odliczanie {got[1]}")
+                bad += [k] if want and want != got else []
+                after_stop += want == (0, 0)
+            check(not bad, "przypisanie do odliczania zgodne z timerem" + (f", bledne: {bad}" if bad else ""))
+            if after_stop:
+                print(f"        strzalow po recznym zatrzymaniu: {after_stop}")
+            else:
+                print("  POMINIETE  reczne zatrzymanie: timer nie byl zatrzymany przed ostatnim stuknieciem")
     print(f"\n{'WSZYSTKO OK' if all(results) else 'SA BLEDY'}: {sum(results)}/{len(results)}")
 
 
