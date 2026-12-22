@@ -2,7 +2,7 @@
 
 **Polski** | [English](README.en.md)
 
-> v05 kompiluje się i przechodzi testy na symulowanych danych, ale **nie była jeszcze sprawdzona na urządzeniu ani na strzelnicy**. Sprawdzona wersja to [v04](../v04/).
+> v05 działa na urządzeniu (Bluetooth, położenie, reakcja na stuknięcia), ale **nie była jeszcze sprawdzona na strzelnicy**. Sprawdzona wersja to [v04](../v04/).
 
 **Nowe w v05:** połączenie BLE z programem eTarget. Urządzenie wysyła przechył lewo/prawo, pochylenie przód/tył i wykryte strzały. Opis dla programisty: [BLE.md](BLE.md).
 
@@ -121,8 +121,15 @@ Menu otwiera się na pozycji **Wyjdź**. KEY2 przechodzi dalej, KEY1 zmienia war
 | Ekran | obrót 180° |
 | Usun ZERO | stan: jest / brak / inna os; KEY1 usuwa |
 | Bluetooth | zal / wyl |
-| Strzal | próg wykrycia: 3 / 5 / 8 / 12 g. Niżej = czulej. Za dużo fałszywych: podnieś, brakuje strzałów: obniż. „brak” = czujnik nie działa w trybie szybkim |
+| Czulosc | próg wykrycia strzału: 2 / 3 / 4 / 5 / 6 / 8 / 10 / 12 g. Mniej g = czulej. „brak” = czujnik nie działa w trybie szybkim |
 | Wyjdz | zamyka menu |
+
+### Dobór czułości do broni
+Wartości startowe (do sprawdzenia na strzelnicy):
+- **boczny zapłon**: 3 g,
+- **centralny zapłon**: 8 g.
+
+Jeśli strzały nie są liczone, wybierz mniej g. Jeśli licznik reaguje na zamek lub odkładanie broni, wybierz więcej. Ustawienie zostaje zapamiętane, więc zmień je przy przełożeniu poziomicy na inną broń. Zmiany w liczniku widać na ekranie tylko po połączeniu przez Bluetooth.
 
 ## Głos „Zosia” z Maca (lepsza jakość)
 Wbudowane są komunikaty z ElevenLabs (folder `voice/`). Żeby podmienić je na polski głos macOS:

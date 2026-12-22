@@ -5,7 +5,7 @@
 # ///
 """Podglad danych z poziomicy przez BLE (test bez eTarget, wzor dla integracji). Protokol: BLE.md
 
-Uzycie:  uv run tools/ble_podglad.py [zero | seria | prog 0..3 | martwy MS]
+Uzycie:  uv run tools/ble_podglad.py [zero | seria | prog 0..7 | martwy MS]
 """
 import asyncio
 import struct

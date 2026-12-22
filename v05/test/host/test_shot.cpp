@@ -69,6 +69,12 @@ int main() {
     CHECK(s.ev.size() == 2); }                                                            // martwy czas dla czterotaktu
   { Sim s; s.still(g, 500); for (int i = 0; i < 60; i++) s.step(add(g, {8 * sinf(i * 1.5f), 0, 0})); s.still(g, 200);
     CHECK(s.ev.size() == 1 && s.ev[0].axialPct < 20); }                                   // uderzenie z boku: zgloszone, ale osiowosc niska
+  for (float thr : {2.f, 3.f, 4.f, 5.f, 6.f, 8.f, 10.f, 12.f}) {                          // kazdy prog z menu
+    Sim a, b; a.d.threshold = b.d.threshold = thr;
+    a.still(g, 500); a.shot(g, thr * 1.3f); a.still(g, 500);
+    b.still(g, 500); b.shot(g, thr * 0.8f); b.still(g, 500);
+    CHECK(a.ev.size() == 1 && b.ev.empty());
+  }
   { // zapis wstrzasu: seria co 120 ms (zapisy zachodza na siebie), potem luka i nowa seria
     std::vector<WaveSample> mem(4 * WaveRecorder::LEN);
     WaveRecorder w; w.begin(mem.data(), 4);

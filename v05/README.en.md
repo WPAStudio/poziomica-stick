@@ -4,7 +4,7 @@
 
 **New in v05:** BLE connection to the eTarget app. The device sends left/right cant, up/down pitch and detected shots. Developer documentation: [BLE.en.md](BLE.en.md).
 
-> v05 compiles and its algorithms pass tests on simulated data, but **it has not been verified on a real device or at the range yet**. The proven version is [v04](../v04/).
+> v05 works on the device (Bluetooth, position, reaction to taps), but **it has not been verified at the range yet**. The proven version is [v04](../v04/).
 
 - Bluetooth is on by default. When connected, the screen shows **BT** and the shot count.
 - Updating from v04 keeps settings and ZERO, but the sensor runs in a different mode, so **set ZERO again after updating**.
@@ -71,5 +71,5 @@ KEY2 moves to the next item, KEY1 changes the value.
 | Ekran | rotate screen by 180° |
 | Usun ZERO | delete ZERO |
 | Bluetooth | on (zal) / off (wyl) |
-| Strzal | shot threshold: 3 / 5 / 8 / 12 g, lower = more sensitive |
+| Czulosc | shot sensitivity, threshold 2 / 3 / 4 / 5 / 6 / 8 / 10 / 12 g; lower = more sensitive. Starting points to verify at the range: rimfire 3 g, centerfire 8 g |
 | Wyjdz | exit |

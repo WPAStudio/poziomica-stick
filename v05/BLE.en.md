@@ -65,7 +65,7 @@ Status: 0 OK, 1 bad data, 2 busy, 3 failed, 4 started.
 |---|---|---|
 | 0x01 | – | cant ZERO: status 4 first, then 0 or 3 after about 2 s |
 | 0x02 | u8 | pitch: 1 = current becomes 0°, 0 = clear |
-| 0x03 | u8 | shot threshold: 0 = 3 g, 1 = 5 g, 2 = 8 g, 3 = 12 g |
+| 0x03 | u8 | shot threshold: 0 = 3 g, 1 = 5 g, 2 = 8 g, 3 = 12 g, 4 = 2 g, 5 = 4 g, 6 = 6 g, 7 = 10 g |
 | 0x04 | u16 | dead time after a shot, 80–5000 ms (default 150) |
 | 0x05 | u16 | resend shots from this number (last 64 are kept) |
 | 0x06 | – | new series: counter reset, new session number |

@@ -74,7 +74,7 @@ Status: 0 OK, 1 złe dane, 2 zajęty (menu, odliczanie), 3 nie udało się (np. 
 |---|---|---|
 | 0x01 | – | ZERO przechyłu. Najpierw status 4, po ok. 2 s wynik 0 lub 3 |
 | 0x02 | u8 | pochylenie: 1 = bieżące to 0°, 0 = usuń |
-| 0x03 | u8 | próg strzału: 0 = 3 g, 1 = 5 g, 2 = 8 g, 3 = 12 g |
+| 0x03 | u8 | próg strzału: 0 = 3 g, 1 = 5 g, 2 = 8 g, 3 = 12 g, 4 = 2 g, 5 = 4 g, 6 = 6 g, 7 = 10 g |
 | 0x04 | u16 | martwy czas po strzale, 80–5000 ms (domyślnie 150) |
 | 0x05 | u16 | wyślij ponownie strzały od podanego numeru (w pamięci są 64 ostatnie) |
 | 0x06 | – | nowa seria: licznik od zera, nowy numer sesji |
@@ -93,7 +93,7 @@ Polecenia 0x02–0x04 są zapamiętywane po wyłączeniu.
 ## Fałszywe strzały
 
 Akcelerometr nie odróżnia z pewnością strzału od mocnego uderzenia, np. zamka albo odłożenia broni. Dlatego pakiet zawiera szczyt, czas i udział wzdłuż lufy, a eTarget powinien pozwolić usunąć strzał z listy. Pomaga też:
-- próg dobrany do broni (menu → **Strzal**),
+- próg dobrany do broni (menu → **Czulosc**),
 - dłuższy martwy czas przy czterotakcie, np. 1000 ms, który pomija przeładowanie zaraz po strzale.
 
 Próg domyślny (5 g) jest wartością startową. Wymaga sprawdzenia na strzelnicy.

@@ -47,7 +47,9 @@ static const uint8_t  N_TOL     = sizeof(TOLERANCES) / sizeof(TOLERANCES[0]);
 static const uint8_t  N_VOL     = sizeof(VOLUMES) / sizeof(VOLUMES[0]);
 static const uint8_t  N_BR      = sizeof(BRIGHTS) / sizeof(BRIGHTS[0]);
 
-static const float    SHOT_G[]     = {3.0f, 5.0f, 8.0f, 12.0f};    // prog wykrycia strzalu [g]
+// Prog wykrycia strzalu [g]. Indeks jest zapisywany w ustawieniach i uzywany w protokole BLE, dlatego
+// nowe wartosci dopisujemy na koncu; menu przechodzi po nich rosnaco (nextShotIdx).
+static const float    SHOT_G[]     = {3.0f, 5.0f, 8.0f, 12.0f, 2.0f, 4.0f, 6.0f, 10.0f};
 static const uint8_t  N_SHOT       = sizeof(SHOT_G) / sizeof(SHOT_G[0]);
 static const uint16_t DEAD_MIN_MS = 80, DEAD_MAX_MS = 5000;         // martwy czas po strzale
 static const uint8_t  RATE_MAX_HZ  = 50;
@@ -354,6 +356,16 @@ static InfoPkt infoPkt() {
   return {PROTO_VERSION, FW_VERSION, L.shotIdx, stateHz, (uint16_t)(SHOT_G[L.shotIdx] * 100), L.deadMs, SHOT_BUF, (uint8_t)wave.slotCount()};
 }
 
+// nastepny wyzszy prog, po najwyzszym wraca do najnizszego
+static uint8_t nextShotIdx(uint8_t cur) {
+  int up = -1, low = 0;
+  for (int i = 0; i < N_SHOT; i++) {
+    if (SHOT_G[i] < SHOT_G[low]) low = i;
+    if (SHOT_G[i] > SHOT_G[cur] && (up < 0 || SHOT_G[i] < SHOT_G[up])) up = i;
+  }
+  return up < 0 ? low : up;
+}
+
 static void applyLink() {
   detector.threshold = SHOT_G[L.shotIdx];
   detector.deadMs = L.deadMs;
@@ -516,7 +528,7 @@ static void menuAction() {
       L.ble = !L.ble;
       if (L.ble) { if (!bleEnable(infoPkt())) { L.ble = 0; beep(500, 300); } } else bleDisable();
       saveLink(); return;
-    case M_SHOT:    L.shotIdx = (L.shotIdx + 1) % N_SHOT; saveLink(); applyLink(); return;
+    case M_SHOT:    L.shotIdx = nextShotIdx(L.shotIdx); saveLink(); applyLink(); return;
     case M_EXIT:    menuOpen = false; break;
   }
   saveSettings();
@@ -884,7 +896,7 @@ static void drawMenu() {
   char sh[8];  snprintf(sh, sizeof(sh), "%.0fg", SHOT_G[L.shotIdx]);
   const char *axN[] = {"Z", "Y", "X"};
   const char *lab[MENU_N] = {"Tryb", "Kalibracja", "Jasnosc", "Pasek", "Os lufy", "Kierunek",
-                             "Tolerancja", "Glosnosc", "Ekran", "Usun ZERO", "Bluetooth", "Strzal", "Wyjdz"};
+                             "Tolerancja", "Glosnosc", "Ekran", "Usun ZERO", "Bluetooth", "Czulosc", "Wyjdz"};
   const char *val[MENU_N] = {S.mode == MODE_TIMER ? "P+T" : "Poz", ">", br, S.bars5 ? "5" : "3",
                              axN[S.axis], S.invert ? "odwr" : "norm", tol, vol, S.flip ? "180" : "0",
                              zeroState(), L.ble ? "zal" : "wyl", imuFast ? sh : "brak", ""};
