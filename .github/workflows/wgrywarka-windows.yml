@@ -1,0 +1,37 @@
+# Buduje i sprawdza "Wgrywarka Poziomicy.exe". Uruchamianie reczne: zakladka Actions.
+name: Wgrywarka Windows
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Budowanie
+        shell: cmd
+        run: v05\tools\build_exe_windows.bat
+      - name: Test programu
+        shell: pwsh
+        run: |
+          $exe = "v05\dist\Wgrywarka Poziomicy.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList "--selftest", "selftest.txt" -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "selftest: brak odpowiedzi" }
+          Get-Content selftest.txt -Encoding utf8
+          if ($p.ExitCode -ne 0) { throw "selftest: kod $($p.ExitCode)" }
+          if (-not (Select-String -Path selftest.txt -Pattern "SELFTEST OK" -Quiet)) { throw "selftest niepelny" }
+          # program z oknem ma sie uruchomic i dzialac
+          $w = Start-Process -FilePath $exe -PassThru
+          Start-Sleep 10
+          if ($w.HasExited) { throw "okno zamknelo sie od razu, kod $($w.ExitCode)" }
+          Stop-Process -Id $w.Id -Force
+          "{0:N1} MB  SHA256 {1}" -f ((Get-Item $exe).Length / 1MB), (Get-FileHash $exe).Hash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wgrywarka-windows
+          path: v05/dist/Wgrywarka Poziomicy.exe
+          if-no-files-found: error

@@ -294,14 +294,36 @@ class App:
 
 
 def selftest():
-    """Test bez okna: python wgrywarka.py --selftest"""
+    """Test bez okna: python wgrywarka.py --selftest [plik]. Plik jest potrzebny dla .exe, ktory nie ma konsoli."""
+    i = sys.argv.index("--selftest") + 1
+    if i < len(sys.argv):
+        sys.stdout = sys.stderr = open(sys.argv[i], "w", encoding="utf-8", buffering=1)
+    try:
+        run_selftest()
+    except BaseException:
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
+
+
+def run_selftest():
     print("esptool", getattr(esptool, "__version__", "?"), "| komenda:", CMD_WRITE)
     print("foldery firmware:", firmware_dirs())
     for label, path in list_firmware():
         print(" ", label, "->", os.path.basename(path), inspect_image(path))
+        if inspect_image(path)[2]:
+            raise RuntimeError("zly plik firmware")
+        try:                                  # esptool z tymi samymi bibliotekami co przy wgrywaniu
+            esptool.main(["--chip", "esp32s3", "image-info" if ESPTOOL_V5 else "image_info", path])
+        except SystemExit as e:
+            if e.code:
+                raise
+    if len(list_firmware()) < 2:
+        raise RuntimeError("brak wbudowanego firmware")
     print("urzadzenie:", find_device())
     root = tk.Tk(); root.destroy()
     print("tkinter OK")
+    print("SELFTEST OK")
 
 
 def main():
