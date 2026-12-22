@@ -18,9 +18,9 @@ Kolor ekranu: **zielony** = broń w poziomie, **czerwony** = przechył w lewo, *
 ## Pobieranie i wgrywanie
 
 **Mac:** w zakładce **[Releases](../../releases)** pobierz **`Wgrywarka-Poziomicy-mac.zip`**, rozpakuj i uruchom.
-Nie trzeba niczego instalować, a firmware jest wbudowany w program.
+Nie trzeba niczego instalować, a firmware v05 jest wbudowany w program.
 
-**Windows:** nie ma jeszcze gotowego programu `.exe`. Zainstaluj Pythona 3, pobierz repozytorium (**Code → Download ZIP**), rozpakuj je i uruchom `v04\tools\wgrywarka-python-windows.bat`. [Instrukcja krok po kroku](v04/README.md#wgranie-firmware--program-wgrywarka-poziomicy).
+**Windows 10/11:** pobierz **`Wgrywarka-Poziomicy-windows.exe`** i uruchom. Jeśli pojawi się „System Windows ochronił ten komputer”: **Więcej informacji** → **Uruchom mimo to**.
 
 W programie:
 
@@ -28,14 +28,14 @@ W programie:
 2. Podłącz StickS3 kablem USB-C. Program sam je wykryje.
 3. Kliknij **Wgraj**.
 
-Szczegóły, obsługa przycisków, menu i kalibracja są w [v04/README.md](v04/README.md).
+Szczegóły, obsługa przycisków, menu i kalibracja są w [v05/README.md](v05/README.md).
 
 ## Wersje
 
 | Folder | Co nowego |
 |---|---|
-| [`v05/`](v05/) | **działa z eTarget** przez Bluetooth: przechył, pochylenie i wykrywanie strzałów; przed testem na strzelnicy ([protokół](v05/BLE.md)) |
-| [`v04/`](v04/) | **aktualna** – tryb „sama poziomica” z paskiem pól, jasność, kalibracja z menu, wgrywarka .app |
+| [`v05/`](v05/) | **aktualna** – działa z eTarget przez Bluetooth: przechył, pochylenie i wykrywanie strzałów; przed testem na strzelnicy ([protokół](v05/BLE.md)) |
+| [`v04/`](v04/) | tryb „sama poziomica” z paskiem pól, jasność, kalibracja z menu, wgrywarka .app |
 | [`v03/`](v03/) | menu ustawień, tolerancja, autowyłączenie |
 | [`v02/`](v02/) | głos ElevenLabs |
 | [`v01/`](v01/) | pierwsza wersja: poziomica + mówiący timer |
@@ -44,7 +44,7 @@ Szczegóły, obsługa przycisków, menu i kalibracja są w [v04/README.md](v04/R
 ## Budowanie
 
 - Firmware: [PlatformIO](https://platformio.org), w folderze wersji uruchom `pio run`.
-- Wgrywarka dla Maca: `bash v04/tools/build_app_mac.sh`. Na Windows: `v04\tools\build_exe_windows.bat`.
+- Wgrywarka dla Maca: `bash v05/tools/build_app_mac.sh`. Na Windows: `v05\tools\build_exe_windows.bat`.
 - Podgląd ekranów do README: `bash docs/render/render.sh`.
 
 ## Wysyłanie na GitHub

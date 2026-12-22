@@ -18,9 +18,9 @@ Screen colour: **green** = level, **red** = canted left, **blue** = canted right
 ## Download and flashing
 
 **Mac:** open **[Releases](../../releases)**, download **`Wgrywarka-Poziomicy-mac.zip`** (the Mac flasher), unzip and run it.
-Nothing else needs installing; the firmware is built into the program. It currently contains v04.
+Nothing else needs installing; the firmware is built into the program (v05).
 
-**Windows:** there is no ready-made `.exe` yet. Install [Python 3](https://www.python.org/downloads/) and tick **Add python.exe to PATH**, download the repository (**Code → Download ZIP**), extract it and run `v04\tools\wgrywarka-python-windows.bat`. The first run needs internet access to download esptool.
+**Windows 10/11:** download **`Wgrywarka-Poziomicy-windows.exe`** and run it. If Windows shows “Windows protected your PC”, choose **More info** → **Run anyway**.
 
 In the program:
 
@@ -28,14 +28,14 @@ In the program:
 2. Connect the StickS3 with a USB-C cable. The program detects it automatically.
 3. Click **Wgraj** (flash).
 
-For buttons, menu, calibration and flashing v05 from the terminal, see [v05/README.en.md](v05/README.en.md).
+For buttons, menu, calibration and flashing from the terminal, see [v05/README.en.md](v05/README.en.md).
 
 ## Versions
 
 | Folder | What's new |
 |---|---|
-| [`v05/`](v05/) | **works with the eTarget app** over Bluetooth: cant, pitch and shot detection; not yet verified at the range ([protocol](v05/BLE.en.md)) |
-| [`v04/`](v04/) | **current** – level-only mode with a segment bar, brightness, calibration from the menu, Mac flasher app |
+| [`v05/`](v05/) | **current** – works with the eTarget app over Bluetooth: cant, pitch and shot detection; not yet verified at the range ([protocol](v05/BLE.en.md)) |
+| [`v04/`](v04/) | level-only mode with a segment bar, brightness, calibration from the menu, Mac flasher app |
 | [`v03/`](v03/) | settings menu, tolerance, auto power-off |
 | [`v02/`](v02/) | ElevenLabs voice |
 | [`v01/`](v01/) | first version: level + talking timer |
@@ -44,7 +44,7 @@ For buttons, menu, calibration and flashing v05 from the terminal, see [v05/READ
 ## Building
 
 - Firmware: [PlatformIO](https://platformio.org), run `pio run` in a version folder.
-- Mac flasher: `bash v04/tools/build_app_mac.sh`. On Windows: `v04\tools\build_exe_windows.bat`.
+- Mac flasher: `bash v05/tools/build_app_mac.sh`. On Windows: `v05\tools\build_exe_windows.bat`.
 - README screen previews: `bash docs/render/render.sh`.
 
 ## Support

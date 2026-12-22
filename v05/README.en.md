@@ -13,6 +13,10 @@
 
 ## Flashing
 
+Easiest way: download the Mac or Windows flasher from [Releases](../../../releases); v05 is built in.
+
+From the terminal:
+
 Connect the StickS3 over USB-C. To enter flashing mode, **hold the power button until the green LED blinks**, then release it.
 
 Update, keeps settings and ZERO:
