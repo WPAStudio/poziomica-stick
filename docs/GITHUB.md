@@ -3,8 +3,8 @@
 Wszystko robi jeden skrypt, **`github_upload.sh`**, w głównym folderze projektu:
 
 1. loguje do GitHuba przez przeglądarkę (hasło wpisujesz tylko na github.com),
-2. tworzy **prywatne** repozytorium `poziomica-stick` i wysyła do niego kod,
-3. publikuje **Release v04** z wgrywarką dla Maca i plikami firmware do pobrania,
+2. wysyła kod do repozytorium `poziomica-stick` (jeśli go nie ma, tworzy **prywatne**),
+3. publikuje **Release v05** z wgrywarkami dla Maca i Windows oraz plikami firmware do pobrania,
 4. **wylogowuje** i unieważnia token. Robi to także wtedy, gdy po drodze wystąpi błąd.
 
 Po zakończeniu na komputerze nie zostaje żaden aktywny dostęp do twojego konta.
@@ -57,18 +57,19 @@ Repozytorium może mieć inną nazwę: `./github_upload.sh moja-nazwa`.
 
 ![Wysłanie kodu](img/github-push.png)
 
-Skrypt tworzy prywatne repozytorium i wysyła do niego wszystkie wersje (v01–v04), modele 3D, audio i dokumentację. Pomija pliki robocze: `.pio`, `build`, `dist`.
-Jeśli repozytorium już istnieje, wysyła tylko zmiany.
+Skrypt wysyła wszystkie wersje (v01–v05), modele 3D i dokumentację. Pomija pliki robocze (`.pio`, `build`, `dist`) i źródłowe nagranie głosu (`audio/`).
+Jeśli repozytorium już istnieje, wysyła tylko zmiany i nie zmienia jego widoczności.
 
 ## Krok 4. Release z wgrywarką (automatycznie)
 
 ![Release](img/github-release.png)
 
-Na stronie **Releases** repozytorium pojawi się wersja **v04** z plikami:
+Na stronie **Releases** repozytorium pojawi się wersja **v05** z plikami:
 - `Wgrywarka-Poziomicy-mac.zip`: program do wgrywania (Mac Intel i Apple),
+- `Wgrywarka-Poziomicy-windows.exe`: program do wgrywania (Windows 10/11),
 - `sticktimer-app.bin`, `sticktimer-factory.bin`: firmware.
 
-Ten link wysyłasz osobom, które mają wgrać firmware. Repozytorium jest **prywatne**, więc pobrać mogą tylko osoby, które zaprosisz (repozytorium → **Settings → Collaborators → Add people**).
+Ten link wysyłasz osobom, które mają wgrać firmware. Repozytorium jest **publiczne**, więc pobrać może każdy. Dotyczy to też wszystkiego, co wysyłasz: nie zapisuj w nim haseł ani prywatnych danych.
 
 ## Krok 5. Wylogowanie (automatycznie)
 
@@ -92,7 +93,11 @@ git add -A && git commit -m "Opis zmian"
 
 ![Zapisanie zmian i ponowna wysyłka](img/github-dirty.png)
 
-Przy kolejnej wysyłce Release v04 dostaje aktualne pliki: stare zostają zastąpione.
+Przy kolejnej wysyłce Release v05 dostaje aktualne pliki: stare zostają zastąpione.
+
+Po zmianie firmware zbuduj ponownie obie wgrywarki. Skrypt zatrzyma się, jeśli są nieaktualne:
+- **Mac:** `bash v05/tools/build_app_mac.sh`
+- **Windows:** na GitHubie **Actions → Wgrywarka Windows → Run workflow**, pobierz wynik i zapisz jako `v05/dist/Wgrywarka-Poziomicy-windows.exe`
 
 ## Gdy coś pójdzie nie tak
 
