@@ -13,6 +13,7 @@
 #define UUID_CMD     "7b1e0004-5c3a-4f0e-9a52-6d1f8c2e4b70"   // write, notify (odpowiedzi)
 #define UUID_INFO    "7b1e0005-5c3a-4f0e-9a52-6d1f8c2e4b70"   // read
 #define UUID_WAVE    "7b1e0006-5c3a-4f0e-9a52-6d1f8c2e4b70"   // notify
+#define UUID_TIMER   "7b1e0007-5c3a-4f0e-9a52-6d1f8c2e4b70"   // read, notify
 
 #pragma pack(push, 1)
 struct StatePkt {
@@ -58,9 +59,16 @@ struct WaveHeader {
   uint16_t pre;        // ktora probka to chwila strzalu
   uint16_t lsbPerG;
 };
+struct TimerPkt {
+  uint8_t  ver;
+  uint8_t  state;      // TS_*
+  uint32_t tMs;        // zegar urzadzenia, ten sam co w StatePkt i ShotPkt
+  uint32_t remainMs;   // ile zostalo w chwili tMs
+  uint16_t totalS;     // ustawiony czas
+};
 struct ReplyPkt { uint8_t op, status; };
 #pragma pack(pop)
-static_assert(sizeof(StatePkt) == 16 && sizeof(ShotPkt) == 18 && sizeof(InfoPkt) == 10 && sizeof(WaveHeader) == 14, "rozmiar pakietu");
+static_assert(sizeof(StatePkt) == 16 && sizeof(ShotPkt) == 18 && sizeof(InfoPkt) == 10 && sizeof(WaveHeader) == 14 && sizeof(TimerPkt) == 12, "rozmiar pakietu");
 
 static const uint16_t WAVE_HEADER = 0xFFFF;
 
@@ -80,4 +88,5 @@ enum : uint8_t {
   CMD_RATE       = 0x07,   // u8: Hz
   CMD_GET_WAVE   = 0x08    // u16: numer strzalu
 };
+enum : uint8_t { TS_OFF = 0, TS_READY = 1, TS_RUNNING = 2, TS_DONE = 3 };   // OFF = tryb sama poziomica
 enum : uint8_t { RS_OK = 0, RS_BAD = 1, RS_BUSY = 2, RS_FAILED = 3, RS_STARTED = 4 };

@@ -8,6 +8,7 @@
 
 - Bluetooth jest domyślnie włączony. Po połączeniu na ekranie widać **BT** i liczbę strzałów. Napis po strzale na chwilę zmienia kolor.
 - Aktualizacja z v04 zachowuje ustawienia i ZERO. Czujnik pracuje jednak w innym trybie, więc **po aktualizacji wyzeruj poziomicę ponownie**.
+- W trybie **Poziomica + timer** do telefonu trafia też stan i pozostały czas timera.
 - Dopóki eTarget jest połączony, autowyłączenie nie działa.
 
 ### Sprawdzenie bez eTarget

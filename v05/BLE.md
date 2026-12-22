@@ -13,6 +13,7 @@ Szukaj po UUID usługi, nie po nazwie.
 | Strzał | `7b1e0003-…` | read (ostatni wysłany), notify |
 | Polecenie | `7b1e0004-…` | write, notify (odpowiedzi) |
 | Info | `7b1e0005-…` | read |
+| Timer | `7b1e0007-…` | read, notify |
 
 ## Znaki kątów
 
@@ -61,6 +62,29 @@ offset = min(czas_odbioru_stanu − stan.zegar)      // z ostatnich kilkudziesi�
 czas_strzału = strzał.chwila + offset
 ```
 
+## Timer (12 bajtów)
+
+| Bajt | Typ | Pole |
+|---|---|---|
+| 0 | u8 | wersja protokołu |
+| 1 | u8 | stan: 0 = wyłączony (tryb sama poziomica), 1 = gotowy, 2 = odlicza, 3 = koniec |
+| 2 | u32 | zegar urządzenia [ms], ten sam co w Stanie i Strzale |
+| 6 | u32 | ile zostało [ms] w tej chwili |
+| 10 | u16 | ustawiony czas [s]: 120 / 90 / 60 / 30 |
+
+Pakiet przychodzi od razu po włączeniu notify, po każdej zmianie (start, stop, wybór czasu, koniec, zmiana trybu) i dodatkowo co 500 ms.
+
+Na ekranie telefonu odliczaj płynnie samodzielnie, a każdy pakiet traktuj jako synchronizację. Sekundy zaokrąglaj **w górę**, wtedy telefon pokaże to samo co poziomica: `sekundy = (zostało_ms + 999) / 1000`. Przy stanie 0 ukryj timer. Po rozłączeniu nie zakładaj, że timer nadal odlicza.
+
+Czas strzału od startu odliczania (oba pola z zegara urządzenia, dla strzału oddanego w trakcie odliczania):
+
+```
+koniec = timer.zegar + timer.zostało_ms            // z pakietu w stanie 2
+od_startu = ustawiony_czas·1000 − (koniec − strzał.chwila)
+```
+
+Starszy firmware v05 nie ma tej charakterystyki. Jeśli jej brakuje, pomiń timer.
+
 ## Info (10 bajtów)
 
 `u8` wersja protokołu, `u8` wersja firmware, `u8` indeks progu, `u8` częstotliwość stanu [Hz], `u16` próg [0,01 g], `u16` martwy czas [ms], `u8` rozmiar bufora strzałów, `u8` zarezerwowane.
@@ -85,7 +109,7 @@ Polecenia 0x02–0x04 są zapamiętywane po wyłączeniu.
 ## Zalecany przebieg w eTarget
 
 1. Skanuj z filtrem na UUID usługi, połącz się i odczytaj Info (sprawdź wersję protokołu).
-2. Włącz notify kolejno dla: Polecenie, Strzał, Stan. Na Androidzie operacje GATT wykonuj po jednej, czekając na callback.
+2. Włącz notify kolejno dla: Polecenie, Strzał, Timer, Stan. Na Androidzie operacje GATT wykonuj po jednej, czekając na callback.
 3. Po ponownym połączeniu porównaj numer sesji. Jeśli jest ten sam, a `liczba strzałów` większa od ostatniego znanego numeru N, wyślij `0x05` z N+1. Jeśli inny, zacznij nową serię.
 4. Strzały rozpoznawaj po parze (sesja, numer). Powtórzone pomijaj, a po luce w numeracji wyślij `0x05`.
 5. Android 12+: uprawnienia `BLUETOOTH_SCAN` (z `neverForLocation`) i `BLUETOOTH_CONNECT`. Starsze: `ACCESS_FINE_LOCATION`.

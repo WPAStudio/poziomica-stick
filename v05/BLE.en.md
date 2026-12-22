@@ -11,6 +11,7 @@ The level is a peripheral (GATT server). It advertises as `Poziomica-XXXX` and a
 | Shot | `7b1e0003-…` | read (last sent), notify |
 | Command | `7b1e0004-…` | write, notify (replies) |
 | Info | `7b1e0005-…` | read |
+| Timer | `7b1e0007-…` | read, notify |
 
 **Signs:** cant `+` right, `−` left; pitch `+` muzzle up, `−` muzzle down. The sensor does **not** measure horizontal rotation (aiming left/right).
 
@@ -52,6 +53,27 @@ offset = min(state_received_at − state.clock)      // over the last few dozen 
 shot_time = shot.time + offset
 ```
 
+## Timer (12 bytes)
+
+| Byte | Type | Field |
+|---|---|---|
+| 0 | u8 | protocol version |
+| 1 | u8 | state: 0 = off (level-only mode), 1 = ready, 2 = running, 3 = finished |
+| 2 | u32 | device clock [ms], same as in State and Shot |
+| 6 | u32 | time left [ms] at that moment |
+| 10 | u16 | selected time [s]: 120 / 90 / 60 / 30 |
+
+Sent right after notifications are enabled, on every change, and every 500 ms. Count down locally and treat each packet as a sync. Round seconds **up** to match the device: `seconds = (left_ms + 999) / 1000`. Hide the timer in state 0. After a disconnect, do not assume the timer is still running.
+
+Time of a shot since the start (for a shot fired while running):
+
+```
+end = timer.clock + timer.left_ms                  // from a packet in state 2
+since_start = selected_time·1000 − (end − shot.time)
+```
+
+Older v05 firmware lacks this characteristic. If it is missing, skip the timer.
+
 ## Info (10 bytes)
 
 `u8` protocol version, `u8` firmware version, `u8` threshold index, `u8` state rate [Hz], `u16` threshold [0.01 g], `u16` dead time [ms], `u8` shot buffer size, `u8` reserved.
@@ -76,7 +98,7 @@ Commands 0x02–0x04 are remembered after power-off.
 ## Recommended client flow
 
 1. Scan by service UUID, connect, read Info and check the protocol version.
-2. Enable notifications for Command, Shot, then State. On Android, run GATT operations one at a time.
+2. Enable notifications for Command, Shot, Timer, then State. On Android, run GATT operations one at a time.
 3. After reconnecting, compare the session number. If unchanged and the shot count exceeds the last known number N, send `0x05` with N+1. If changed, start a new series.
 4. Identify shots by (session, number) and ignore duplicates.
 5. Android 12+: `BLUETOOTH_SCAN` (with `neverForLocation`) and `BLUETOOTH_CONNECT`. Older: `ACCESS_FINE_LOCATION`.

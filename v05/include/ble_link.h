@@ -14,6 +14,8 @@ bool bleShotWanted();
 void bleSetInfo(const InfoPkt &p);
 void bleSendState(const StatePkt &p);
 bool bleSendShot(const ShotPkt &p);      // false = sprobuj ponownie
+bool bleTimerWanted();
+bool bleSendTimer(const TimerPkt &p);
 bool bleReply(uint8_t op, uint8_t status);
 bool bleWaveWanted();
 int  blePayload();                       // ile bajtow miesci jeden notify (MTU - 3)

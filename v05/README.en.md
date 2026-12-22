@@ -8,6 +8,7 @@
 
 - Bluetooth is on by default. When connected, the screen shows **BT** and the shot count.
 - Updating from v04 keeps settings and ZERO, but the sensor runs in a different mode, so **set ZERO again after updating**.
+- In **level + timer** mode the timer state and remaining time are sent to the phone too.
 - Auto power-off is disabled while a phone is connected.
 
 ## Flashing

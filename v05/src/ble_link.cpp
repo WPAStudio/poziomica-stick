@@ -3,7 +3,7 @@
 #include "ble_link.h"
 
 static BLEServer         server;
-static BLECharacteristic chState, chShot, chCmd, chInfo, chWave;
+static BLECharacteristic chState, chShot, chCmd, chInfo, chWave, chTimer;
 static QueueHandle_t     cmdQ = nullptr;
 static bool              started = false;
 static char              name[24] = "";
@@ -29,7 +29,8 @@ static bool setupServer(const InfoPkt &info) {
                                      BLEPermission::WriteOpen);
   chInfo  = svc.createCharacteristic(BLEUUID(UUID_INFO), BLEProperty::Read, BLEPermission::ReadOpen);
   chWave  = svc.createCharacteristic(BLEUUID(UUID_WAVE), BLEProperty::Notify, BLEPermission::None);
-  if (!chState || !chShot || !chCmd || !chInfo || !chWave) return false;
+  chTimer = svc.createCharacteristic(BLEUUID(UUID_TIMER), BLEProperty::Read | BLEProperty::Notify, BLEPermission::ReadOpen);
+  if (!chTimer || !chState || !chShot || !chCmd || !chInfo || !chWave) return false;
   chCmd.onWrite([](BLECharacteristic &c, const BLEConnInfo &) {     // watek BLE: tylko do kolejki
     size_t len = 0;
     const uint8_t *d = c.getValue(&len);
@@ -82,6 +83,12 @@ bool bleSendShot(const ShotPkt &p) {
   if (!started) return false;
   chShot.setValue(raw(p), sizeof(p));
   return (bool)chShot.notify(raw(p), sizeof(p));
+}
+bool bleTimerWanted() { return started && chTimer.getSubscribedCount() > 0; }
+bool bleSendTimer(const TimerPkt &p) {
+  if (!started) return false;
+  chTimer.setValue(raw(p), sizeof(p));
+  return (bool)chTimer.notify(raw(p), sizeof(p));
 }
 bool bleReply(uint8_t op, uint8_t status) {
   if (!started) return false;

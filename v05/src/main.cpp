@@ -470,6 +470,22 @@ static void waveUpdate() {
   }
 }
 
+// Czas timera: od razu po kazdej zmianie (start, stop, wybor czasu, koniec, tryb) i co 500 ms dla synchronizacji.
+static void timerLinkUpdate(uint32_t now) {
+  static uint8_t lastSt = 0xFF;
+  static uint16_t lastTotal = 0;
+  static uint32_t lastEnd = 0, lastSend = 0;
+  if (!bleTimerWanted()) { lastSt = 0xFF; return; }   // nowy odbiorca dostanie stan od razu
+  uint8_t st = S.mode != MODE_TIMER ? TS_OFF : ts == T_RUN ? TS_RUNNING : ts == T_DONE ? TS_DONE : TS_READY;
+  uint16_t total = PRESETS_S[S.preset];
+  if (st == lastSt && total == lastTotal && tEnd == lastEnd && now - lastSend < 500) return;
+  TimerPkt p = {PROTO_VERSION, st, now, 0, total};
+  if (st == TS_READY)   p.remainMs = presetMs();
+  if (st == TS_RUNNING) p.remainMs = (uint32_t)max((int32_t)0, (int32_t)(tEnd - now));
+  if (!bleSendTimer(p)) return;                       // bufor pelny: ponowimy w nastepnym obiegu
+  lastSt = st; lastTotal = total; lastEnd = tEnd; lastSend = now;
+}
+
 static void linkUpdate() {
   static uint32_t lastState = 0, lastBat = 0;
   static int bat = -1;
@@ -492,6 +508,7 @@ static void linkUpdate() {
     if (bleSendShot(shotBuf[(shotSent + 1) % SHOT_BUF])) shotSent++;
   }
 
+  timerLinkUpdate(now);
   waveUpdate();
 
   if (now - lastState < 1000u / stateHz) return;
