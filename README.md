@@ -51,3 +51,7 @@ Instrukcja krok po kroku ze zrzutami: [docs/GITHUB.md](docs/GITHUB.md).
 ## Wsparcie
 
 Jeśli projekt Ci się przydał, [postaw mi kawę](https://buymeacoffee.com/WPAStudio) ☕
+
+## Licencja
+
+[MIT](LICENSE)

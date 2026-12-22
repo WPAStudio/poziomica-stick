@@ -46,3 +46,7 @@ For buttons, menu, calibration and flashing v05 from the terminal, see [v05/READ
 ## Support
 
 If you found this project useful, [buy me a coffee](https://buymeacoffee.com/WPAStudio) ☕
+
+## License
+
+[MIT](LICENSE)
