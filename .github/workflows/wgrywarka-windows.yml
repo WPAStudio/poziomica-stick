@@ -14,11 +14,11 @@ jobs:
           python-version: "3.12"
       - name: Budowanie
         shell: cmd
-        run: v05\tools\build_exe_windows.bat
+        run: v06\tools\build_exe_windows.bat
       - name: Test programu
         shell: pwsh
         run: |
-          $exe = "v05\dist\Wgrywarka Poziomicy.exe"
+          $exe = "v06\dist\Wgrywarka Poziomicy.exe"
           $p = Start-Process -FilePath $exe -ArgumentList "--selftest", "selftest.txt" -PassThru
           if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "selftest: brak odpowiedzi" }
           Get-Content selftest.txt -Encoding utf8
@@ -33,5 +33,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: wgrywarka-windows
-          path: v05/dist/Wgrywarka Poziomicy.exe
+          path: v06/dist/Wgrywarka Poziomicy.exe
           if-no-files-found: error

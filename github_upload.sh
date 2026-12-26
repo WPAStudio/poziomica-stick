@@ -1,12 +1,12 @@
 #!/bin/bash
-# Wgrywa projekt na GitHub:  logowanie -> wyslanie kodu -> Release v05 -> wylogowanie.
+# Wgrywa projekt na GitHub:  logowanie -> wyslanie kodu -> Release v06 -> wylogowanie.
 # Istniejacego repozytorium nie zmienia (publiczne zostaje publiczne). Gdy go nie ma, tworzy prywatne.
 # Uzycie (w Terminalu, w tym folderze):   ./github_upload.sh            (repozytorium: poziomica-stick)
 #                                          ./github_upload.sh inna-nazwa
 set -euo pipefail
 cd "$(dirname "$0")"
 REPO="${1:-poziomica-stick}"
-TAG="v05"
+TAG="v06"
 step() { printf '\n\033[1;36m== %s ==\033[0m\n' "$1"; }
 
 command -v gh >/dev/null || { echo "Brak GitHub CLI. Zainstaluj:  brew install gh"; exit 1; }

@@ -4,7 +4,7 @@ Wszystko robi jeden skrypt, **`github_upload.sh`**, w głównym folderze projekt
 
 1. loguje do GitHuba przez przeglądarkę (hasło wpisujesz tylko na github.com),
 2. wysyła kod do repozytorium `poziomica-stick` (jeśli go nie ma, tworzy **prywatne**),
-3. publikuje **Release v05** z wgrywarkami dla Maca i Windows oraz plikami firmware do pobrania,
+3. publikuje **Release v06** z wgrywarkami dla Maca i Windows oraz plikami firmware do pobrania,
 4. **wylogowuje** i unieważnia token. Robi to także wtedy, gdy po drodze wystąpi błąd.
 
 Po zakończeniu na komputerze nie zostaje żaden aktywny dostęp do twojego konta.
@@ -57,14 +57,14 @@ Repozytorium może mieć inną nazwę: `./github_upload.sh moja-nazwa`.
 
 ![Wysłanie kodu](img/github-push.png)
 
-Skrypt wysyła wszystkie wersje (v01–v05), modele 3D i dokumentację. Pomija pliki robocze (`.pio`, `build`, `dist`) i źródłowe nagranie głosu (`audio/`).
+Skrypt wysyła wszystkie wersje (v01–v06), modele 3D i dokumentację. Pomija pliki robocze (`.pio`, `build`, `dist`) i źródłowe nagranie głosu (`audio/`).
 Jeśli repozytorium już istnieje, wysyła tylko zmiany i nie zmienia jego widoczności.
 
 ## Krok 4. Release z wgrywarką (automatycznie)
 
 ![Release](img/github-release.png)
 
-Na stronie **Releases** repozytorium pojawi się wersja **v05** z plikami:
+Na stronie **Releases** repozytorium pojawi się wersja **v06** z plikami:
 - `Wgrywarka-Poziomicy-mac.zip`: program do wgrywania (Mac Intel i Apple),
 - `Wgrywarka-Poziomicy-windows.exe`: program do wgrywania (Windows 10/11),
 - `sticktimer-app.bin`, `sticktimer-factory.bin`: firmware.
@@ -93,11 +93,11 @@ git add -A && git commit -m "Opis zmian"
 
 ![Zapisanie zmian i ponowna wysyłka](img/github-dirty.png)
 
-Przy kolejnej wysyłce Release v05 dostaje aktualne pliki: stare zostają zastąpione.
+Przy kolejnej wysyłce Release v06 dostaje aktualne pliki: stare zostają zastąpione.
 
 Po zmianie firmware zbuduj ponownie obie wgrywarki. Skrypt zatrzyma się, jeśli są nieaktualne:
-- **Mac:** `bash v05/tools/build_app_mac.sh`
-- **Windows:** na GitHubie **Actions → Wgrywarka Windows → Run workflow**, pobierz wynik i zapisz jako `v05/dist/Wgrywarka-Poziomicy-windows.exe`
+- **Mac:** `bash v06/tools/build_app_mac.sh`
+- **Windows:** na GitHubie **Actions → Wgrywarka Windows → Run workflow**, pobierz wynik i zapisz jako `v06/dist/Wgrywarka-Poziomicy-windows.exe`
 
 ## Gdy coś pójdzie nie tak
 

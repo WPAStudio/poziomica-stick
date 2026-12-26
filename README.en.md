@@ -9,7 +9,7 @@ Device: **M5Stack StickS3 (K150)**, mounted on a Picatinny rail (3D models in `m
 
 Screen colour: **green** = level, **red** = canted left, **blue** = canted right.
 
-![Operating modes](docs/img/ekrany-tryby.png)
+![Five screen modes](docs/img/ekrany-v06.png)
 
 ![Menu, calibration and ZERO](docs/img/ekrany-menu.png)
 
@@ -18,7 +18,7 @@ Screen colour: **green** = level, **red** = canted left, **blue** = canted right
 ## Download and flashing
 
 **Mac:** open **[Releases](../../releases)**, download **`Wgrywarka-Poziomicy-mac.zip`** (the Mac flasher), unzip and run it.
-Nothing else needs installing; the firmware is built into the program (v05).
+Nothing else needs installing; the firmware is built into the program (v06).
 
 **Windows 10/11:** download **`Wgrywarka-Poziomicy-windows.exe`** and run it. If Windows shows “Windows protected your PC”, choose **More info** → **Run anyway**.
 
@@ -28,14 +28,14 @@ In the program:
 2. Connect the StickS3 with a USB-C cable. The program detects it automatically.
 3. Click **Wgraj** (flash).
 
-For buttons, menu, calibration and flashing from the terminal, see [v05/README.en.md](v05/README.en.md).
+For buttons, menu, calibration and flashing from the terminal, see [v06/README.en.md](v06/README.en.md).
 
 ## Versions
 
 | Folder | What's new |
 |---|---|
-| [`v06/`](v06/) | **new, not yet tested on the device** – five screen modes: level, segments, timer only and combinations ([preview](v06/README.en.md)) |
-| [`v05/`](v05/) | **current** – works with the eTarget app over Bluetooth: cant, pitch and shot detection; not yet verified at the range ([protocol](v05/BLE.en.md)) |
+| [`v06/`](v06/) | **current** – five screen modes: level, segments, timer only and combinations ([preview](v06/README.en.md)) |
+| [`v05/`](v05/) | works with the eTarget app over Bluetooth: cant, pitch and shot detection; not yet verified at the range ([protocol](v05/BLE.en.md)) |
 | [`v04/`](v04/) | level-only mode with a segment bar, brightness, calibration from the menu, Mac flasher app |
 | [`v03/`](v03/) | settings menu, tolerance, auto power-off |
 | [`v02/`](v02/) | ElevenLabs voice |
@@ -45,7 +45,7 @@ For buttons, menu, calibration and flashing from the terminal, see [v05/README.e
 ## Building
 
 - Firmware: [PlatformIO](https://platformio.org), run `pio run` in a version folder.
-- Mac flasher: `bash v05/tools/build_app_mac.sh`. On Windows: `v05\tools\build_exe_windows.bat`.
+- Mac flasher: `bash v06/tools/build_app_mac.sh`. On Windows: `v06\tools\build_exe_windows.bat`.
 - README screen previews: `bash docs/render/render.sh`, for v06: `bash docs/render/render_v06.sh`.
 
 ## Support

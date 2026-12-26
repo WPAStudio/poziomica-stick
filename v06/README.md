@@ -2,7 +2,7 @@
 
 **Polski** | [English](README.en.md)
 
-> v06 kompiluje się i przeszła testy na komputerze, ale **nie była jeszcze uruchomiona na urządzeniu**. Ostatnia wydana wersja to [v05](../v05/).
+> v06 działa na urządzeniu, ale **wykrywania strzałów nie sprawdzono jeszcze na strzelnicy**.
 
 **Nowe w v06:** pięć trybów ekranu do wyboru.
 
@@ -23,7 +23,7 @@ Na telefonie można użyć aplikacji nRF Connect.
 
 ## Wgranie firmware — program „Wgrywarka Poziomicy”
 
-Wgrywarka w [Releases](../../../releases) ma wbudowany firmware **v05**. Aby wgrać v06, wybierz w niej **Inny plik…** i wskaż `v06/firmware/sticktimer-app.bin` z pobranego repozytorium.
+Program nie wymaga instalowania Pythona ani niczego innego. Pobierz go z [Releases](../../../releases); firmware v06 jest wbudowany.
 
 - **Mac** (Intel i Apple M1–M4, jedna wersja dla obu): `Wgrywarka Poziomicy.app` (rozpakuj `Wgrywarka-Poziomicy-mac.zip`). Program nie jest podpisany przez Apple, więc przy pierwszym uruchomieniu:
   - macOS 15 (Sequoia) i nowsze: kliknij dwukrotnie → **Gotowe**, potem **Ustawienia systemowe → Prywatność i ochrona**, na dole **Otwórz mimo to** i potwierdź,

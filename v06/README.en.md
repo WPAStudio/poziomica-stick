@@ -6,7 +6,7 @@
 
 ![Five screen modes](../docs/img/ekrany-v06.png)
 
-> v06 compiles and passes its tests on a computer, but **it has not been run on the device yet**. The latest released version is [v05](../v05/).
+> v06 works on the device, but **shot detection has not been verified at the range yet**.
 
 - Updating from v05 keeps settings, ZERO and the current mode. Going back to v05 keeps them too: modes 1 and 2 become "level", modes 3–5 become "level + timer".
 - The timer is sent to eTarget in modes 3, 4 and 5. Position and shots are sent in every mode. The BLE protocol is unchanged: [BLE.en.md](BLE.en.md).
@@ -25,7 +25,7 @@ Timer digits are white, yellow for the last 10 s and red when the time is up. Th
 
 ## Flashing
 
-The flashers in [Releases](../../../releases) contain v05. To flash v06, choose **Inny plik…** (other file) in the program and select `v06/firmware/sticktimer-app.bin` from the downloaded repository.
+Easiest way: download the Mac or Windows flasher from [Releases](../../../releases); v06 is built in.
 
 From the terminal:
 
