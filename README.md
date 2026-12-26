@@ -34,6 +34,7 @@ Szczegóły, obsługa przycisków, menu i kalibracja są w [v05/README.md](v05/R
 
 | Folder | Co nowego |
 |---|---|
+| [`v06/`](v06/) | **nowa, przed testem na urządzeniu** – pięć trybów ekranu: poziomica, klocki, sam timer i połączenia ([podgląd](v06/README.md)) |
 | [`v05/`](v05/) | **aktualna** – działa z eTarget przez Bluetooth: przechył, pochylenie i wykrywanie strzałów; przed testem na strzelnicy ([protokół](v05/BLE.md)) |
 | [`v04/`](v04/) | tryb „sama poziomica” z paskiem pól, jasność, kalibracja z menu, wgrywarka .app |
 | [`v03/`](v03/) | menu ustawień, tolerancja, autowyłączenie |
@@ -45,7 +46,7 @@ Szczegóły, obsługa przycisków, menu i kalibracja są w [v05/README.md](v05/R
 
 - Firmware: [PlatformIO](https://platformio.org), w folderze wersji uruchom `pio run`.
 - Wgrywarka dla Maca: `bash v05/tools/build_app_mac.sh`. Na Windows: `v05\tools\build_exe_windows.bat`.
-- Podgląd ekranów do README: `bash docs/render/render.sh`.
+- Podgląd ekranów do README: `bash docs/render/render.sh`, dla v06: `bash docs/render/render_v06.sh`.
 
 ## Wysyłanie na GitHub
 

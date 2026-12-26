@@ -34,6 +34,7 @@ For buttons, menu, calibration and flashing from the terminal, see [v05/README.e
 
 | Folder | What's new |
 |---|---|
+| [`v06/`](v06/) | **new, not yet tested on the device** – five screen modes: level, segments, timer only and combinations ([preview](v06/README.en.md)) |
 | [`v05/`](v05/) | **current** – works with the eTarget app over Bluetooth: cant, pitch and shot detection; not yet verified at the range ([protocol](v05/BLE.en.md)) |
 | [`v04/`](v04/) | level-only mode with a segment bar, brightness, calibration from the menu, Mac flasher app |
 | [`v03/`](v03/) | settings menu, tolerance, auto power-off |
@@ -45,7 +46,7 @@ For buttons, menu, calibration and flashing from the terminal, see [v05/README.e
 
 - Firmware: [PlatformIO](https://platformio.org), run `pio run` in a version folder.
 - Mac flasher: `bash v05/tools/build_app_mac.sh`. On Windows: `v05\tools\build_exe_windows.bat`.
-- README screen previews: `bash docs/render/render.sh`.
+- README screen previews: `bash docs/render/render.sh`, for v06: `bash docs/render/render_v06.sh`.
 
 ## Support
 
